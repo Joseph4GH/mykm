@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 120" width="460" height="120">
+  <g fill="none" stroke="#14243F" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 26 L78 44 L44 62 L10 44 Z"/>
+    <path d="M10 58 L44 76 L78 58"/>
+    <path d="M10 72 L44 90 L78 72"/>
+  </g>
+  <path d="M44 36 L52 44 L44 52 L36 44 Z" fill="#C08B2D"/>
+  <text x="128" y="78" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="50" font-weight="600" letter-spacing="6" fill="#14243F">RDKM</text>
+</svg>

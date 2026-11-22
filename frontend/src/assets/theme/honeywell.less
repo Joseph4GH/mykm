@@ -1,0 +1,336 @@
+// =============================================================================
+// Honeywell design language (ss.honeywell.com / Honeywell Forge UI)
+//
+// Imported after theme.css so these tokens win by source order.
+// Principles taken from the reference site:
+//   · Honeywell red #EE3124 with the red→pink brand gradient (#EE3124 → #EE4983)
+//   · near-square corners (1–2px), 1px hairline borders instead of shadows
+//   · neutral type ramp #202020 / #606060 / #a0a0a0 on #f7f7f7 / #fff
+//   · Honeywell Sans (falls back to Helvetica/Arial when the webfont is absent)
+// =============================================================================
+
+@hw-red: #ee3124;
+@hw-red-hover: #d62a1e;
+@hw-red-active: #bd2317;
+@hw-pink: #ee4983;
+@hw-ink: #202020;
+@hw-ink-2: #606060;
+@hw-ink-3: #a0a0a0;
+@hw-line: #e0e0e0;
+@hw-line-strong: #d0d0d0;
+@hw-surface: #ffffff;
+@hw-page: #f7f7f7;
+
+// -----------------------------------------------------------------------------
+// Light theme tokens
+// -----------------------------------------------------------------------------
+:root:root,
+:root:root[theme-mode="light"] {
+    --app-font-family: "Honeywell Sans Web Common", "Helvetica Neue", Helvetica, Arial,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+    /* Brand ramp — 4 is the interactive primary in light mode. */
+    --td-brand-color-1: #fdeceb;
+    --td-brand-color-2: #fbd6d3;
+    --td-brand-color-3: #f5a9a3;
+    --td-brand-color-4: @hw-red;
+    --td-brand-color-5: @hw-red-hover;
+    --td-brand-color-6: @hw-red-active;
+    --td-brand-color-7: #9e1c12;
+    --td-brand-color-8: #7f160e;
+    --td-brand-color-9: #61100a;
+    --td-brand-color-10: #430b06;
+    --td-brand-color: @hw-red;
+    --td-brand-color-hover: @hw-red-hover;
+    --td-brand-color-active: @hw-red-active;
+    --td-brand-color-disabled: #f5a9a3;
+    --td-brand-color-light: #fdeceb;
+    --td-brand-color-focus: rgba(238, 49, 36, 0.16);
+    --brand-main: @hw-red;
+
+    /* Neutral ramp */
+    --td-gray-color-1: #f7f7f7;
+    --td-gray-color-2: #f0f0f0;
+    --td-gray-color-3: #e0e0e0;
+    --td-gray-color-4: #d0d0d0;
+    --td-gray-color-5: #b0b0b0;
+    --td-gray-color-6: #a0a0a0;
+    --td-gray-color-7: #8a8a8a;
+    --td-gray-color-8: #707070;
+    --td-gray-color-9: #606060;
+    --td-gray-color-10: #404040;
+    --td-gray-color-11: #303030;
+    --td-gray-color-12: #2a2a2a;
+    --td-gray-color-13: #202020;
+    --td-gray-color-14: #171717;
+
+    --td-bg-color-page: @hw-page;
+    --td-bg-color-container: @hw-surface;
+    --td-bg-color-container-select: @hw-surface;
+    --td-bg-color-sidebar: @hw-surface;
+    --td-bg-color-settings-modal: @hw-page;
+    --td-bg-color-container-hover: #f5f5f5;
+    --td-bg-color-container-active: #efefef;
+    --td-bg-color-secondarycontainer: @hw-page;
+    --td-bg-color-secondarycontainer-hover: #f0f0f0;
+    --td-bg-color-secondarycontainer-active: #e8e8e8;
+    --td-bg-color-component: #f0f0f0;
+    --td-bg-color-component-hover: #e8e8e8;
+    --td-bg-color-component-active: #dcdcdc;
+    --td-bg-color-component-disabled: #f5f5f5;
+    --td-component-stroke: @hw-line;
+    --td-component-border: @hw-line-strong;
+
+    --td-font-gray-1: @hw-ink;
+    --td-font-gray-2: @hw-ink-2;
+    --td-font-gray-3: @hw-ink-3;
+    --td-font-gray-4: #c8c8c8;
+    --td-text-color-primary: @hw-ink;
+    --td-text-color-secondary: @hw-ink-2;
+    --td-text-color-placeholder: @hw-ink-3;
+    --td-text-color-disabled: #c8c8c8;
+    --td-text-color-link: @hw-red;
+
+    /* Radius: sharp, Honeywell-like */
+    --td-radius-small: 1px;
+    --td-radius-default: 2px;
+    --td-radius-medium: 3px;
+    --td-radius-large: 4px;
+    --td-radius-extraLarge: 6px;
+    --app-radius-xs: 2px;
+    --app-radius-sm: 2px;
+    --app-radius-md: 4px;
+    --app-radius-lg: 4px;
+    --app-radius-xl: 6px;
+
+    /* Shadows: hairline-first, shadows only for floating layers */
+    --td-shadow-1: 0 1px 2px rgba(32, 32, 32, 0.06);
+    --td-shadow-2: 0 2px 8px rgba(32, 32, 32, 0.08);
+    --td-shadow-3: 0 8px 24px rgba(32, 32, 32, 0.12);
+
+    --app-focus-border: @hw-red;
+    --app-accent-blue: #1274b7;
+    --app-accent-purple: #5267cc;
+    --app-accent-teal: #10659f;
+}
+
+// -----------------------------------------------------------------------------
+// Dark theme tokens
+// -----------------------------------------------------------------------------
+:root:root[theme-mode="dark"] {
+    --td-brand-color-1: rgba(238, 49, 36, 0.16);
+    --td-brand-color-2: #6b1a13;
+    --td-brand-color-3: #8a2018;
+    --td-brand-color-4: #a8261b;
+    --td-brand-color-5: #c92d20;
+    --td-brand-color-6: @hw-red;
+    --td-brand-color-7: #f2564a;
+    --td-brand-color-8: #f57d73;
+    --td-brand-color-9: #f9a9a2;
+    --td-brand-color-10: #fdd4d0;
+    --td-brand-color: @hw-red;
+    --td-brand-color-hover: #f2564a;
+    --td-brand-color-active: #c92d20;
+    --td-brand-color-disabled: #6b1a13;
+    --td-brand-color-light: rgba(238, 49, 36, 0.16);
+    --brand-main: @hw-red;
+
+    --td-bg-color-page: #171717;
+    --td-bg-color-sidebar: #1a1a1a;
+    --td-bg-color-settings-modal: #1a1a1a;
+    --td-bg-color-container: #202020;
+    --td-bg-color-container-hover: #282828;
+    --td-bg-color-container-active: #303030;
+    --td-bg-color-container-select: #353535;
+    --td-bg-color-secondarycontainer: #262626;
+    --td-bg-color-secondarycontainer-hover: #2e2e2e;
+    --td-bg-color-secondarycontainer-active: #383838;
+    --td-bg-color-component: #2e2e2e;
+    --td-bg-color-component-hover: #383838;
+    --td-bg-color-component-active: #444444;
+    --td-bg-color-component-disabled: #262626;
+    --td-component-stroke: #333333;
+    --td-component-border: #444444;
+
+    --td-font-gray-1: #f2f2f2;
+    --td-font-gray-2: #a0a0a0;
+    --td-font-gray-3: #707070;
+    --td-font-gray-4: #4d4d4d;
+    --td-text-color-primary: #f2f2f2;
+    --td-text-color-secondary: #a0a0a0;
+    --td-text-color-placeholder: #707070;
+    --td-text-color-disabled: #4d4d4d;
+
+    --td-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --td-shadow-2: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --td-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+// -----------------------------------------------------------------------------
+// Base
+// -----------------------------------------------------------------------------
+body {
+    color: @hw-ink;
+    font-family: var(--app-font-family);
+    -webkit-font-smoothing: antialiased;
+}
+
+.t-button {
+    border-radius: 2px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.t-button--variant-base.t-button--theme-primary {
+    background-color: @hw-red;
+    border-color: @hw-red;
+
+    &:hover {
+        background-color: @hw-red-hover;
+        border-color: @hw-red-hover;
+    }
+
+    &:active {
+        background-color: @hw-red-active;
+        border-color: @hw-red-active;
+    }
+}
+
+.t-button--variant-outline {
+    border-color: @hw-line-strong;
+    color: @hw-ink;
+
+    &:hover {
+        border-color: @hw-red;
+        color: @hw-red;
+        background-color: #fff;
+    }
+}
+
+.t-input,
+.t-textarea__inner,
+.t-select__input,
+.t-input-number {
+    border-radius: 2px;
+}
+
+.t-input:hover,
+.t-textarea__inner:hover {
+    border-color: #b0b0b0;
+}
+
+.t-card {
+    border: 1px solid @hw-line;
+    border-radius: 2px;
+    box-shadow: none;
+}
+
+.t-dialog {
+    border-radius: 2px;
+}
+
+.t-dialog__header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid @hw-line;
+    font-weight: 600;
+}
+
+.t-dialog__body {
+    padding-top: 16px;
+}
+
+.t-dialog__footer {
+    border-top: 1px solid @hw-line;
+    padding-top: 14px;
+}
+
+.t-popup__content {
+    border-radius: 2px;
+}
+
+.t-tag {
+    border-radius: 2px;
+    font-weight: 600;
+}
+
+.t-table thead th {
+    background: @hw-page;
+    color: @hw-ink;
+    font-weight: 600;
+}
+
+.t-table td,
+.t-table th {
+    border-color: @hw-line;
+}
+
+.t-tabs__nav-item {
+    font-weight: 600;
+}
+
+.t-form__label {
+    color: @hw-ink;
+    font-weight: 600;
+}
+
+.t-switch.t-is-checked {
+    background-color: @hw-red;
+}
+
+.t-radio.t-is-checked .t-radio__inner,
+.t-checkbox.t-is-checked .t-checkbox__input {
+    border-color: @hw-red;
+}
+
+.t-radio.t-is-checked .t-radio__inner::after {
+    background-color: @hw-red;
+}
+
+.t-checkbox.t-is-checked .t-checkbox__input {
+    background-color: @hw-red;
+}
+
+// Sidebar: a 3px red rail marks the current page, Honeywell-style.
+.aside_box .menu_item_active {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 3px;
+        border-radius: 0 2px 2px 0;
+        background: var(--td-brand-color);
+    }
+}
+
+// Thin neutral scrollbars
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: #d0d0d0;
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+
+    &:hover {
+        background-color: #b0b0b0;
+    }
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+:root[theme-mode="dark"] *::-webkit-scrollbar-thumb {
+    background-color: #3a3a3a;
+
+    &:hover {
+        background-color: #555555;
+    }
+}
