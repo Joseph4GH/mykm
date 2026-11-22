@@ -43,7 +43,7 @@ const (
 		"Other chats on the same project can still write to this directory."
 	shellJobNoteLost = "The sandbox was replaced or the job's watcher died, so the result is unknown. " +
 		"Re-run it, or use shell_exec if it is short."
-	shellJobNoteLostLite = "WeKnora Lite was closed while it was running."
+	shellJobNoteLostLite = "RDKM was closed while it was running."
 )
 
 // LocalShellJobs is the Lite host implementation contract. The remote service

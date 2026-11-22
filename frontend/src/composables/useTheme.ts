@@ -26,7 +26,7 @@ function getSystemTheme(): 'light' | 'dark' {
 
 /** Wails：与原生窗口底色 / 系统深浅色一致，减轻 Ctrl+R 整窗白闪（浅色与 --td-bg-color-page #eee 对齐） */
 function syncWailsNativeChrome(effective: 'light' | 'dark') {
-  const bg = effective === 'dark' ? '#181818' : '#eeeeee'
+  const bg = effective === 'dark' ? '#171717' : '#f7f7f7'
   document.documentElement.style.background = bg
   document.documentElement.style.minHeight = '100%'
   document.documentElement.style.colorScheme = effective === 'dark' ? 'dark' : 'light'
@@ -50,10 +50,10 @@ function syncWailsNativeChrome(effective: 'light' | 'dark') {
   try {
     if (effective === 'dark') {
       w.WindowSetDarkTheme?.()
-      w.WindowSetBackgroundColour(24, 24, 24, 255)
+      w.WindowSetBackgroundColour(23, 23, 23, 255)
     } else {
       w.WindowSetLightTheme?.()
-      w.WindowSetBackgroundColour(238, 238, 238, 255)
+      w.WindowSetBackgroundColour(247, 247, 247, 255)
     }
   } catch {
     /* 非桌面壳或未注入 runtime */

@@ -96,30 +96,13 @@
     </div>
 
     <!-- Logo - Top Left -->
-    <a href="https://github.com/Tencent/WeKnora" target="_blank" class="header-logo" :title="$t('common.github')">
-      <img src="@/assets/img/weknora.png" alt="WeKnora" class="logo-image" />
+    <a href="/" class="header-logo" :title="'RDKM'">
+      <img src="@/assets/img/rdkm-logo.png" alt="RDKM" class="logo-image logo-image--light" />
+      <img src="@/assets/img/rdkm-logo-dark.png" alt="RDKM" class="logo-image logo-image--dark" />
     </a>
 
     <!-- Header Links - Top Right -->
     <div class="header-links">
-      <a href="https://weknora.weixin.qq.com" target="_blank" class="header-link" :title="$t('common.website')">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="2" y1="12" x2="22" y2="12" />
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-        </svg>
-        <span class="link-text">{{ $t('common.website') }}</span>
-      </a>
-
-      <a href="https://github.com/Tencent/WeKnora" target="_blank" class="header-link" :title="$t('common.info')">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-          <path
-            d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-        </svg>
-        <span class="link-text">GitHub</span>
-      </a>
-
       <div class="language-switch">
         <button @click="toggleLanguageMenu" class="header-link" :title="currentLangOption?.label">
           <span class="lang-flag-icon">{{ currentLangOption?.flag }}</span>
@@ -841,7 +824,7 @@ onMounted(async () => {
   min-height: 100%;
   overflow: hidden;
   position: relative;
-  background: linear-gradient(225deg, #022c22 0%, #064e3b 15%, #065f46 25%, #047857 38%, #059669 50%, #07C05F 65%, #10B981 78%, #34D399 90%, #6EE7B7 100%);
+  background: #ffffff;
 
   &::before {
     content: '';
@@ -1206,6 +1189,10 @@ onMounted(async () => {
   .logo-image {
     width: 120px;
     height: auto;
+  }
+
+  .logo-image--dark {
+    display: none;
   }
 }
 
@@ -1826,7 +1813,7 @@ onMounted(async () => {
 <style lang="less">
 html[theme-mode="dark"] {
   .login-layout {
-    background: linear-gradient(225deg, #011a14 0%, #032e22 15%, #043a2c 25%, #05503d 38%, #046647 50%, #038a56 65%, #049b60 78%, #06a06a 90%, #07b074 100%);
+    background: #171717;
   }
 
   .knowledge-node {
@@ -1839,8 +1826,12 @@ html[theme-mode="dark"] {
     stroke: rgba(255, 255, 255, 0.25);
   }
 
-  .header-logo .logo-image {
-    filter: invert(1) hue-rotate(180deg) brightness(1.1);
+  .header-logo .logo-image--light {
+    display: none;
+  }
+
+  .header-logo .logo-image--dark {
+    display: block;
   }
 
   .header-link {
@@ -1899,6 +1890,211 @@ html[theme-mode="dark"] {
 
   .login-features .feature-icon {
     background: rgba(6, 176, 77, 0.15);
+  }
+}
+</style>
+
+<!-- RDKM: Honeywell design language for the sign-in surface -->
+<style lang="less">
+.login-layout.login-layout {
+  background: #ffffff;
+  color: #202020;
+
+  // Brand rail: Honeywell red → pink gradient along the top edge.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ee3124 0%, #ee4983 100%);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .showcase-section {
+    background: #f7f7f7;
+    border-right: 1px solid #e0e0e0;
+  }
+
+  .showcase-subtitle {
+    color: #202020;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .showcase-description {
+    color: #606060;
+  }
+
+  .tag {
+    background: #ffffff;
+    border: 1px solid #d0d0d0;
+    border-radius: 2px;
+    color: #202020;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 6px 14px;
+  }
+
+  .knowledge-node {
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    box-shadow: 0 4px 14px rgba(32, 32, 32, 0.06);
+  }
+
+  .node-icon {
+    color: #ee3124;
+  }
+
+  .connection-line {
+    stroke: #eec9c5;
+  }
+
+  .slide-content {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(32, 32, 32, 0.05);
+  }
+
+  .form-card,
+  .form-panel {
+    background: #ffffff;
+  }
+
+  .form-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(32, 32, 32, 0.04);
+    padding: 36px;
+  }
+
+  .form-title {
+    color: #202020;
+    font-weight: 600;
+  }
+
+  .form-welcome,
+  .form-hint {
+    color: #606060;
+  }
+
+  .form-hint {
+    background: #fdeceb;
+    border: 1px solid #f8cfcb;
+    border-radius: 2px;
+    color: #9e1c12;
+  }
+
+  .register-cta {
+    border-radius: 2px;
+    border-color: #d0d0d0;
+    color: #202020;
+  }
+
+  .header-link {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 2px;
+    color: #202020;
+
+    &:hover {
+      border-color: #ee3124;
+      color: #ee3124;
+    }
+  }
+
+  .language-dropdown {
+    border: 1px solid #e0e0e0;
+    border-radius: 2px;
+    box-shadow: 0 8px 24px rgba(32, 32, 32, 0.12);
+  }
+
+  .login-features .feature-icon {
+    color: #ee3124;
+    background: #fdeceb;
+  }
+}
+
+html[theme-mode="dark"] .login-layout {
+  background: #171717;
+
+  .showcase-section {
+    background: #1a1a1a;
+    border-right-color: #333333;
+  }
+
+  .showcase-subtitle {
+    color: #f2f2f2;
+  }
+
+  .showcase-description {
+    color: #a0a0a0;
+  }
+
+  .tag {
+    background: #202020;
+    border-color: #3a3a3a;
+    color: #f2f2f2;
+  }
+
+  .knowledge-node {
+    background: #202020;
+    border-color: #3a3a3a;
+    box-shadow: none;
+  }
+
+  .connection-line {
+    stroke: #5a2a26;
+  }
+
+  .slide-content {
+    background: #202020;
+    border-color: #3a3a3a;
+  }
+
+  .form-card,
+  .form-panel {
+    background: #202020;
+  }
+
+  .form-card {
+    border-color: #3a3a3a;
+  }
+
+  .form-title {
+    color: #f2f2f2;
+  }
+
+  .form-welcome,
+  .form-hint {
+    color: #a0a0a0;
+  }
+
+  .form-hint {
+    background: rgba(238, 49, 36, 0.14);
+    border-color: #5a2a26;
+    color: #f2f2f2;
+  }
+
+  .register-cta {
+    border-color: #3a3a3a;
+    color: #f2f2f2;
+  }
+
+  .header-link {
+    background: #202020;
+    border-color: #3a3a3a;
+    color: #f2f2f2;
+
+    &:hover {
+      border-color: #ee3124;
+      color: #ee3124;
+    }
   }
 }
 </style>
