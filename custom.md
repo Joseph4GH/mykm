@@ -37,6 +37,7 @@
 | frontend/src/views/settings/Settings.vue | 设置侧栏移除「RDKM Cloud」入口（含自定义 W 图标）；页面仍保留深链，供模型编辑器跳转配置凭据 | 2026-11-22 |
 | frontend/src/views/settings/TenantMembers.vue | 移除「了解 RBAC」外链与未使用的 docsUrl 引入 | 2026-11-22 |
 | frontend/src/assets/img/*-green.svg、screenshot-1..4.svg、SpaceAvatar.vue 等 | 品牌绿图标/插画改为品牌红；插画内嵌的 WeKnora 文案改为 RDKM | 2026-11-22 |
+| README/README_CN/JA/KO、website-docs/**、docs/**、mcp-server/**、helm/**、Formula/**、packages/**、.github/**、frontend/**、cmd/** 等 | 仓库地址引用由 `https://github.com/Tencent/WeKnora.git` 改为 `https://github.com/Joseph4GH/mykm.git`（含 API/badge/raw/issue 链接与 `cd mykm` 克隆后目录名）；Go module 路径 `github.com/Tencent/WeKnora` 保持不变，避免大范围导入重写 | 2026-11-23 |
 
 ## 我故意删除或关闭的能力
 | 路径 / 功能 | 原因 |

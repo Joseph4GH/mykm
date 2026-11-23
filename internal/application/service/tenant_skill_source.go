@@ -38,7 +38,7 @@ func (e *skillSourceHTTPError) Unwrap() error {
 
 const (
 	defaultSkillRegistryOrigin = "https://clawhub.ai"
-	skillSourceUserAgent       = "WeKnora-SkillInstaller (+https://github.com/Tencent/WeKnora)"
+	skillSourceUserAgent       = "WeKnora-SkillInstaller (+https://github.com/Joseph4GH/mykm)"
 	skillSourceFetchTimeout    = 5 * time.Minute
 	skillSourceMaxHops         = 3
 )

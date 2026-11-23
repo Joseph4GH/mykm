@@ -39,7 +39,7 @@ setup(
     description="WeKnora MCP Server - Model Context Protocol server for WeKnora API",
     long_description=read_readme(),
     long_description_content_type="text/markdown",
-    url="https://github.com/Tencent/WeKnora/tree/main/mcp-server",
+    url="https://github.com/Joseph4GH/mykm/tree/main/mcp-server",
     py_modules=["weknora_mcp_server", "upload_paths", "main", "run_server", "run", "test_module"],
     classifiers=[
         "Development Status :: 4 - Beta",

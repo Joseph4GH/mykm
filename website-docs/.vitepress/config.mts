@@ -81,7 +81,7 @@ function tokenize(text: string): string[] {
   return tokens
 }
 
-const repo = 'https://github.com/Tencent/WeKnora'
+const repo = 'https://github.com/Joseph4GH/mykm'
 
 export default withMermaid(
   defineConfig({

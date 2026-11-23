@@ -51,11 +51,11 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Tencent/WeKnora"
+Homepage = "https://github.com/Joseph4GH/mykm"
 Documentation = "https://docs.weknora.com"
-Repository = "https://github.com/Tencent/WeKnora/tree/main/mcp-server"
-"Bug Reports" = "https://github.com/Tencent/WeKnora/issues"
-Changelog = "https://github.com/Tencent/WeKnora/blob/main/mcp-server/CHANGELOG.md"
+Repository = "https://github.com/Joseph4GH/mykm/tree/main/mcp-server"
+"Bug Reports" = "https://github.com/Joseph4GH/mykm/issues"
+Changelog = "https://github.com/Joseph4GH/mykm/blob/main/mcp-server/CHANGELOG.md"
 
 [project.scripts]
 weknora-mcp-server = "main:sync_main"

@@ -5,7 +5,7 @@
 [npm](https://www.npmjs.com/package/@wxg-prc-cpg/dsh-weknora)
 
 一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（`dsh`）插件，让 harness 里的 Agent 直接用上
-[WeKnora](https://github.com/Tencent/WeKnora) 知识库：混合检索、按文档通读、以及 WeKnora 自己带引用的成稿答案。
+[WeKnora](https://github.com/Joseph4GH/mykm) 知识库：混合检索、按文档通读、以及 WeKnora 自己带引用的成稿答案。
 
 dsh 本身没有任何检索、向量或知识库能力——它的 `grep`、`glob` 只看工作区文件，`web_search` 只看互联网。这个插件把缺的这一
 块换成你自己的文档。

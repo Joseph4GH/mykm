@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.9.0] - 2026-10-29
 
-Changes since v0.8.3. [Website release notes](./website-docs/07-releases/v0.9.0.md) · [Full comparison](https://github.com/Tencent/WeKnora/compare/v0.8.3...v0.9.0).
+Changes since v0.8.3. [Website release notes](./website-docs/07-releases/v0.9.0.md) · [Full comparison](https://github.com/Joseph4GH/mykm/compare/v0.8.3...v0.9.0).
 
 ### New Features
 
@@ -57,7 +57,7 @@ Changes since v0.8.3. [Website release notes](./website-docs/07-releases/v0.9.0.
 
 ## [0.8.3] - 2026-10-14
 
-Changes since v0.8.2, through upstream main `31c605568` (2026-10-13; 282 commits). The plugin-system series was reverted and is not part of this release. [Website release notes](./website-docs/07-releases/v0.8.3.md) · [Full commit comparison](https://github.com/Tencent/WeKnora/compare/v0.8.2...31c6055687d33f9ad7a92cf453a264ce13a1700d).
+Changes since v0.8.2, through upstream main `31c605568` (2026-10-13; 282 commits). The plugin-system series was reverted and is not part of this release. [Website release notes](./website-docs/07-releases/v0.8.3.md) · [Full commit comparison](https://github.com/Joseph4GH/mykm/compare/v0.8.2...31c6055687d33f9ad7a92cf453a264ce13a1700d).
 
 ### New Features
 
@@ -1818,27 +1818,27 @@ Changes since v0.8.2, through upstream main `31c605568` (2026-10-13; 282 commits
 - Docker Compose for quick startup and service orchestration.
 - MCP server support for integrating with MCP-compatible clients.
 
-[0.5.0]: https://github.com/Tencent/WeKnora/tree/v0.5.0
-[0.4.0]: https://github.com/Tencent/WeKnora/tree/v0.4.0
-[0.3.6]: https://github.com/Tencent/WeKnora/tree/v0.3.6
-[0.3.5]: https://github.com/Tencent/WeKnora/tree/v0.3.5
-[0.3.4]: https://github.com/Tencent/WeKnora/tree/v0.3.4
-[0.3.3]: https://github.com/Tencent/WeKnora/tree/v0.3.3
-[0.3.2]: https://github.com/Tencent/WeKnora/tree/v0.3.2
-[0.3.1]: https://github.com/Tencent/WeKnora/tree/v0.3.1
-[0.3.0]: https://github.com/Tencent/WeKnora/tree/v0.3.0
-[0.2.10]: https://github.com/Tencent/WeKnora/tree/v0.2.10
-[0.2.9]: https://github.com/Tencent/WeKnora/tree/v0.2.9
-[0.2.8]: https://github.com/Tencent/WeKnora/tree/v0.2.8
-[0.2.7]: https://github.com/Tencent/WeKnora/tree/v0.2.7
-[0.2.6]: https://github.com/Tencent/WeKnora/tree/v0.2.6
-[0.2.5]: https://github.com/Tencent/WeKnora/tree/v0.2.5
-[0.2.4]: https://github.com/Tencent/WeKnora/tree/v0.2.4
-[0.2.3]: https://github.com/Tencent/WeKnora/tree/v0.2.3
-[0.2.2]: https://github.com/Tencent/WeKnora/tree/v0.2.2
-[0.2.1]: https://github.com/Tencent/WeKnora/tree/v0.2.1
-[0.2.0]: https://github.com/Tencent/WeKnora/tree/v0.2.0
-[0.1.4]: https://github.com/Tencent/WeKnora/tree/v0.1.4
-[0.1.3]: https://github.com/Tencent/WeKnora/tree/v0.1.3
-[0.1.2]: https://github.com/Tencent/WeKnora/tree/v0.1.2
-[0.1.0]: https://github.com/Tencent/WeKnora/tree/v0.1.0
+[0.5.0]: https://github.com/Joseph4GH/mykm/tree/v0.5.0
+[0.4.0]: https://github.com/Joseph4GH/mykm/tree/v0.4.0
+[0.3.6]: https://github.com/Joseph4GH/mykm/tree/v0.3.6
+[0.3.5]: https://github.com/Joseph4GH/mykm/tree/v0.3.5
+[0.3.4]: https://github.com/Joseph4GH/mykm/tree/v0.3.4
+[0.3.3]: https://github.com/Joseph4GH/mykm/tree/v0.3.3
+[0.3.2]: https://github.com/Joseph4GH/mykm/tree/v0.3.2
+[0.3.1]: https://github.com/Joseph4GH/mykm/tree/v0.3.1
+[0.3.0]: https://github.com/Joseph4GH/mykm/tree/v0.3.0
+[0.2.10]: https://github.com/Joseph4GH/mykm/tree/v0.2.10
+[0.2.9]: https://github.com/Joseph4GH/mykm/tree/v0.2.9
+[0.2.8]: https://github.com/Joseph4GH/mykm/tree/v0.2.8
+[0.2.7]: https://github.com/Joseph4GH/mykm/tree/v0.2.7
+[0.2.6]: https://github.com/Joseph4GH/mykm/tree/v0.2.6
+[0.2.5]: https://github.com/Joseph4GH/mykm/tree/v0.2.5
+[0.2.4]: https://github.com/Joseph4GH/mykm/tree/v0.2.4
+[0.2.3]: https://github.com/Joseph4GH/mykm/tree/v0.2.3
+[0.2.2]: https://github.com/Joseph4GH/mykm/tree/v0.2.2
+[0.2.1]: https://github.com/Joseph4GH/mykm/tree/v0.2.1
+[0.2.0]: https://github.com/Joseph4GH/mykm/tree/v0.2.0
+[0.1.4]: https://github.com/Joseph4GH/mykm/tree/v0.1.4
+[0.1.3]: https://github.com/Joseph4GH/mykm/tree/v0.1.3
+[0.1.2]: https://github.com/Joseph4GH/mykm/tree/v0.1.2
+[0.1.0]: https://github.com/Joseph4GH/mykm/tree/v0.1.0

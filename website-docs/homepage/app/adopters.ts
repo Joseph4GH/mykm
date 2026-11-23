@@ -11,7 +11,7 @@ export type Adopter = {
   link?: { href: string; label: string };
 };
 
-export const adopterIssue = "https://github.com/Tencent/WeKnora/issues/4801";
+export const adopterIssue = "https://github.com/Joseph4GH/mykm/issues/4801";
 
 // Only brands from the supplied packs are displayed. See BRAND-ASSETS.md for sources.
 export const adopters: Adopter[] = [

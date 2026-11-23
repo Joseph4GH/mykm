@@ -16,7 +16,7 @@ WeKnora v0.9.0 来了！这一版新增助手、多智能体协作、自动化�
 
 - 版本说明：https://weknora.weixin.qq.com/docs/07-releases/v0.9.0
 - 官网：https://weknora.weixin.qq.com/
-- GitHub：https://github.com/Tencent/WeKnora
+- GitHub：https://github.com/Joseph4GH/mykm
 
 正式镜像可用后，将 `.env` 的 `WEKNORA_VERSION` 设为 `0.9.0`，更新同版本部署文件，再执行：
 
@@ -36,8 +36,8 @@ WeKnora v0.9.0 adds a workspace assistant. Open it beside the logo to ask about 
 https://github.com/user-attachments/assets/de0e490a-e738-405e-bb3a-64b63edd7278
 
 - [Release notes and upgrade guide](https://weknora.weixin.qq.com/docs/07-releases/v0.9.0)
-- [Full changelog](https://github.com/Tencent/WeKnora/blob/v0.9.0/CHANGELOG.md)
-- [Changes since v0.8.3](https://github.com/Tencent/WeKnora/compare/v0.8.3...v0.9.0)
+- [Full changelog](https://github.com/Joseph4GH/mykm/blob/v0.9.0/CHANGELOG.md)
+- [Changes since v0.8.3](https://github.com/Joseph4GH/mykm/compare/v0.8.3...v0.9.0)
 
 Back up your database, files and sandbox deliverables before upgrading. Review PostgreSQL migrations 000119–000134 or SQLite 000037–000051, Feishu/Lark resync, permission ceilings and the explicit gate for shared sandbox allocation.
 

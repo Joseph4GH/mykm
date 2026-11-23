@@ -20,13 +20,13 @@ Paths below written as `public/brand/…`, `public/brands/…` and `public/produ
 
 ## Community showcase
 
-The first eight logos below were copied from the maintainer-supplied `素材包.zip` on 2026-10-29. Eight more brands were added from `合作素材_20261119.zip` on 2026-11-19; existing brands in that pack are not duplicated. The new logos are copied byte-for-byte. All logos are served locally from `public/docs/_home/adopters/`, preserving the original artwork and proportions; only trailing whitespace in the original Lighthouse SVG was normalized. The entire logo card keeps a white background and dark company names in both themes, so white image canvases share the same surface. Original logo colors are preserved without filters or blending; there is no separate inner backing. The section and hover details follow the site theme. `app/adopters.ts` contains concise display copy based on the supplied use cases and [the public showcase issue](https://github.com/Tencent/WeKnora/issues/4801).
+The first eight logos below were copied from the maintainer-supplied `素材包.zip` on 2026-10-29. Eight more brands were added from `合作素材_20261119.zip` on 2026-11-19; existing brands in that pack are not duplicated. The new logos are copied byte-for-byte. All logos are served locally from `public/docs/_home/adopters/`, preserving the original artwork and proportions; only trailing whitespace in the original Lighthouse SVG was normalized. The entire logo card keeps a white background and dark company names in both themes, so white image canvases share the same surface. Original logo colors are preserved without filters or blending; there is no separate inner backing. The section and hover details follow the site theme. `app/adopters.ts` contains concise display copy based on the supplied use cases and [the public showcase issue](https://github.com/Joseph4GH/mykm/issues/4801).
 
 | Brand | Supplied file | Local file | Source |
 | --- | --- | --- | --- |
-| 赛乐医疗 / Sifary | `img/01_logo.svg` | `sifary.svg` | [Community submission](https://github.com/Tencent/WeKnora/issues/4801#issuecomment-6439352798) |
-| 出版人杂志社 / China Publishers | `img/02_logo.png` | `china-publishers.png` | [Community submission](https://github.com/Tencent/WeKnora/issues/4801#issuecomment-6440012673) |
-| 智达创客 | `img/03_logo.png` | `zhida-chuangke.png` | [Community submission](https://github.com/Tencent/WeKnora/issues/4801#issuecomment-6464362211) |
+| 赛乐医疗 / Sifary | `img/01_logo.svg` | `sifary.svg` | [Community submission](https://github.com/Joseph4GH/mykm/issues/4801#issuecomment-6439352798) |
+| 出版人杂志社 / China Publishers | `img/02_logo.png` | `china-publishers.png` | [Community submission](https://github.com/Joseph4GH/mykm/issues/4801#issuecomment-6440012673) |
+| 智达创客 | `img/03_logo.png` | `zhida-chuangke.png` | [Community submission](https://github.com/Joseph4GH/mykm/issues/4801#issuecomment-6464362211) |
 | 腾讯云 ClawPro | `img/04_ClawPro.svg` | `clawpro.svg` | Maintainer collection |
 | 光子工作室群 | `img/05_logo.png` | `lightspeed.png` | Maintainer collection |
 | 腾讯客服 | `img/06_logo.png` | `tencent-customer-service.png` | Maintainer collection |

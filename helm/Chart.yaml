@@ -7,10 +7,10 @@ type: application
 version: 0.1.0
 appVersion: "0.9.0"
 kubeVersion: ">=1.25.0-0"
-home: https://github.com/Tencent/WeKnora
-icon: https://raw.githubusercontent.com/Tencent/WeKnora/main/docs/images/logo.png
+home: https://github.com/Joseph4GH/mykm
+icon: https://raw.githubusercontent.com/Joseph4GH/mykm/main/docs/images/logo.png
 sources:
-  - https://github.com/Tencent/WeKnora
+  - https://github.com/Joseph4GH/mykm
 keywords:
   - ai
   - rag
@@ -21,6 +21,6 @@ keywords:
   - chatbot
 maintainers:
   - name: WeKnora Community
-    url: https://github.com/Tencent/WeKnora
+    url: https://github.com/Joseph4GH/mykm
 annotations:
   artifacthub.io/license: MIT
