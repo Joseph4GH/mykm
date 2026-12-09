@@ -32,6 +32,10 @@ async function fixture({
   resources = [],
   dataSource = null,
   detailDataSource = null,
+  presetType = undefined as string | undefined,
+  presetCredentials = undefined as Record<string, any> | undefined,
+  presetSettings = undefined as Record<string, any> | undefined,
+  presetName = undefined as string | undefined,
 }: {
   configured?: boolean
   create?: boolean
@@ -40,6 +44,10 @@ async function fixture({
   resources?: any[]
   dataSource?: any
   detailDataSource?: any
+  presetType?: string
+  presetCredentials?: Record<string, any>
+  presetSettings?: Record<string, any>
+  presetName?: string
 } = {}) {
   const calls: Array<{ method: string; args: any[] }> = []
   const warnings: string[] = []
@@ -47,6 +55,10 @@ async function fixture({
   const api = {
     async validateCredentials(type: string, credentials: Record<string, string>) {
       calls.push({ method: 'validateCredentials', args: [type, { ...credentials }] })
+      if (type === 'jira') {
+        if (!credentials.api_token && !credentials.token) throw new Error('jira API /myself: status 401')
+        return
+      }
       if (type !== 'confluence' && credentials.access_token !== 'rotated-token') throw new Error('gitlab API /user: status 401')
     },
     async validateConnection(id: string) {
@@ -64,6 +76,9 @@ async function fixture({
     async createDataSource(data: any) {
       calls.push({ method: 'createDataSource', args: [JSON.parse(JSON.stringify(data))] })
       return { data: { id: 'source-temp' } }
+    },
+    async deleteDataSource(id: string) {
+      calls.push({ method: 'deleteDataSource', args: [id] })
     },
     // Lazy picker: the first call lists roots, later calls list one level.
     async listResources(id: string, parentId?: string) {
@@ -94,6 +109,7 @@ async function fixture({
   }
   const props = reactive({
     visible: false, kbId: 'kb-one',
+    presetType, presetCredentials, presetSettings, presetName,
     dataSource: create ? null : dataSource || {
       id: 'source-one', name: 'GitLab', type,
       credentials: { credentials: { configured } },
@@ -132,7 +148,7 @@ async function fixture({
     vm.form.config.credentials = { base_url: 'https://gitlab.example.com', access_token: token }
     await nextTick()
   }
-  return { vm, calls, warnings, replace, storedToken: () => storedToken, close: () => app.unmount() }
+  return { vm, props, calls, warnings, replace, storedToken: () => storedToken, close: () => app.unmount() }
 }
 
 test('rotated GitLab credentials are tested without updating the saved data source', async () => {
@@ -837,5 +853,162 @@ test('unavailable Feishu selection refreshes deleted item title when list snapsh
       { external_id: deletedId, label: '文档 A.md' },
     ])
     assert.ok(f.calls.some(c => c.method === 'getDataSource' && c.args[0] === 'ds-feishu-stale'))
+  } finally { f.close() }
+})
+
+test('Jira create mode defaults to requirement content and validates the token', async () => {
+  const f = await fixture({ create: true, configured: false, settings: {}, type: 'jira' })
+  try {
+    f.vm.selectType(f.vm.connectorDefs.find((def: any) => def.type === 'jira'))
+    assert.equal(f.vm.step, 1)
+    assert.equal(f.vm.form.config.settings.content_kind, 'requirement')
+    f.vm.form.config.credentials = {
+      base_url: 'https://honeywell.atlassian.net',
+      username: 'engineer@honeywell.com',
+      api_token: 'cloud-token',
+    }
+    await nextTick()
+    await f.vm.testConnection()
+    assert.equal(f.vm.testResult, 'success')
+    const call = f.calls.find(c => c.method === 'validateCredentials')
+    assert.equal(call?.args[0], 'jira')
+    assert.equal(call?.args[1].api_token, 'cloud-token')
+    assert.deepEqual(f.warnings, [])
+  } finally { f.close() }
+})
+
+test('Jira refuses to continue without a PAT or API token', async () => {
+  const f = await fixture({ create: true, configured: false, settings: {}, type: 'jira' })
+  try {
+    f.vm.selectType(f.vm.connectorDefs.find((def: any) => def.type === 'jira'))
+    f.vm.form.config.credentials = {
+      base_url: 'https://honeywell.atlassian.net',
+      username: 'engineer@honeywell.com',
+    }
+    await nextTick()
+    assert.equal(f.vm.jiraCredentialsInvalid, true)
+    await f.vm.nextStep()
+    assert.equal(f.vm.step, 1)
+    assert.equal(f.calls.some(c => c.method === 'validateCredentials'), false)
+    assert.ok(f.warnings.some(w => w === 'datasource.jira.tokenRequired'))
+  } finally { f.close() }
+})
+
+test('Jira requires a project selection before the sync strategy step', async () => {
+  const f = await fixture({
+    create: true, configured: false, type: 'jira',
+    settings: { content_kind: 'defect' },
+    resources: [
+      { external_id: 'project:RDC', name: 'RDK Cloud', type: 'project', has_children: false },
+    ],
+  })
+  try {
+    f.vm.selectType(f.vm.connectorDefs.find((def: any) => def.type === 'jira'))
+    f.vm.form.config.settings.content_kind = 'defect'
+    f.vm.form.config.credentials = {
+      base_url: 'https://honeywell.atlassian.net',
+      username: 'engineer@honeywell.com',
+      api_token: 'cloud-token',
+    }
+    await nextTick()
+    await f.vm.nextStep()
+    assert.equal(f.vm.step, 2)
+    await flush()
+    await f.vm.nextStep()
+    assert.equal(f.vm.step, 2)
+    assert.ok(f.warnings.some(w => w === 'datasource.jira.projectRequired'))
+    f.vm.toggleResource('project:RDC')
+    await nextTick()
+    assert.deepEqual([...f.vm.selectedResourceIds], ['project:RDC'])
+    await f.vm.nextStep()
+    assert.equal(f.vm.step, 3)
+    await f.vm.handleSubmit()
+    // The picker was listed through a paused draft; the final save PUTs it.
+    const saved = f.calls.filter(c => c.method === 'updateDataSource').pop()?.args[1]
+    assert.deepEqual(saved.config.resource_ids, ['project:RDC'])
+    assert.equal(saved.config.settings.content_kind, 'defect')
+  } finally { f.close() }
+})
+
+test('a Jira preset opens on the project picker with the supplied credentials', async () => {
+  const f = await fixture({
+    create: true, configured: false, type: 'jira',
+    presetType: 'jira',
+    presetCredentials: {
+      base_url: 'https://honeywell.atlassian.net',
+      username: 'engineer@honeywell.com',
+      api_token: 'cloud-token',
+    },
+    presetSettings: { content_kind: 'requirement' },
+    presetName: 'Jira requirement sync',
+    resources: [
+      { external_id: 'project:RDC', name: 'RDK Cloud', type: 'project', has_children: false },
+    ],
+  })
+  try {
+    // Opening creates the paused draft, then lists the project picker.
+    await flush()
+    assert.equal(f.vm.step, 2)
+    assert.equal(f.vm.form.type, 'jira')
+    assert.equal(f.vm.form.name, 'Jira requirement sync')
+    assert.equal(f.vm.form.config.settings.content_kind, 'requirement')
+    const created = f.calls.find(c => c.method === 'createDataSource')?.args[0]
+    assert.equal(created.status, 'paused')
+    assert.equal(created.config.credentials.api_token, 'cloud-token')
+    assert.ok(f.calls.some(c => c.method === 'listResources'))
+  } finally { f.close() }
+})
+
+test('closing an edit session after the parent cleared dataSource keeps the saved source', async () => {
+  const f = await fixture({ type: 'jira', configured: true, settings: { content_kind: 'defect' } })
+  try {
+    // The parent (settings page) drops its editing reference while closing.
+    f.props.dataSource = null
+    f.props.visible = false
+    await nextTick()
+    await flush()
+    assert.equal(f.calls.some(c => c.method === 'deleteDataSource'), false)
+  } finally { f.close() }
+})
+
+test('closing an unsaved create session still cleans up its draft', async () => {
+  const f = await fixture({
+    create: true, configured: false, type: 'jira',
+    resources: [{ external_id: 'project:RDC', name: 'RDK Cloud', type: 'project', has_children: false }],
+  })
+  try {
+    f.vm.selectType(f.vm.connectorDefs.find((def: any) => def.type === 'jira'))
+    f.vm.form.config.credentials = {
+      base_url: 'https://honeywell.atlassian.net',
+      username: 'engineer@honeywell.com',
+      api_token: 'cloud-token',
+    }
+    await nextTick()
+    await f.vm.loadResources()
+    const draft = f.calls.find(c => c.method === 'createDataSource')?.args[0]
+    assert.ok(draft)
+    f.props.visible = false
+    await nextTick()
+    await flush()
+    const deleted = f.calls.filter(c => c.method === 'deleteDataSource')
+    assert.equal(deleted.length, 1)
+  } finally { f.close() }
+})
+
+test('a saved create session is never deleted when the drawer closes', async () => {
+  const f = await fixture({
+    create: true, configured: false, type: 'jira',
+    resources: [{ external_id: 'project:RDC', name: 'RDK Cloud', type: 'project', has_children: false }],
+  })
+  try {
+    await f.vm.loadResources()
+    f.vm.toggleResource('project:RDC')
+    await nextTick()
+    await f.vm.handleSubmit()
+    f.props.dataSource = null
+    f.props.visible = false
+    await nextTick()
+    await flush()
+    assert.equal(f.calls.some(c => c.method === 'deleteDataSource'), false)
   } finally { f.close() }
 })

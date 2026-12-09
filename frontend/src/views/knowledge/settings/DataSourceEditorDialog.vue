@@ -24,6 +24,15 @@ import { getDatasourceIconUrl } from './datasourceIcons'
 const props = defineProps<{
   kbId: string
   dataSource: DataSource | null
+  /**
+   * Create-mode preset used by the Honeywell/Atlassian settings page: the
+   * drawer opens with the connector type, credentials and settings already
+   * filled so the user only has to pick the space/project.
+   */
+  presetType?: string
+  presetCredentials?: Record<string, any>
+  presetSettings?: Record<string, any>
+  presetName?: string
 }>()
 
 const visible = defineModel<boolean>('visible', { default: false })
@@ -272,6 +281,40 @@ const driveFolderTokenError = ref('')
 const driveRootLoaded = ref(false)
 const isDriveConnector = (type: string) => type === 'feishu_drive' || type === 'lark_drive'
 const isGitLabConnector = (type: string) => type === 'gitlab'
+const isJiraConnector = (type: string) => type === 'jira'
+// Jira content buckets. "requirement" keeps Epic/Story, "defect" keeps
+// Defect/Bug, "all" imports every configured issue type.
+const JIRA_CONTENT_KINDS = ['requirement', 'defect', 'all'] as const
+const jiraContentKind = computed({
+  get: () => {
+    const raw = String(form.value.config.settings.content_kind || '')
+    return (JIRA_CONTENT_KINDS as readonly string[]).includes(raw) ? raw : 'requirement'
+  },
+  set: (kind: string) => {
+    form.value.config.settings = { ...form.value.config.settings, content_kind: kind }
+    if (needsConnectionTest()) {
+      testResult.value = ''
+      testErrorMsg.value = ''
+    }
+  },
+})
+// Large Atlassian sites list hundreds of projects; a local filter keeps the
+// picker usable without another API round trip (the list is already flat).
+const jiraProjectFilter = ref('')
+const jiraProjectFilterActive = computed(() => isJiraConnector(form.value.type) && jiraProjectFilter.value.trim() !== '')
+// `project = ...` inside the extra JQL is intersected with the projects chosen
+// in the picker, which almost always yields zero issues — the trap behind
+// "sync finished but nothing was imported". Block it with an explanation.
+const jiraJqlHasProjectClause = computed(() => {
+  if (!isJiraConnector(form.value.type)) return false
+  const jql = String(form.value.config.settings.jql || '')
+  return /\bproject\s*(=|in\b|!=)/i.test(jql)
+})
+const jiraCredentialsInvalid = computed(() => {
+  if (!isJiraConnector(form.value.type)) return false
+  const creds = form.value.config.credentials || {}
+  return !String(creds.token || '').trim() && !String(creds.api_token || '').trim()
+})
 // Feishu/Lark wiki + Drive connectors share the docx parse-mode setting.
 const isFeishuFamilyConnector = (type: string) =>
   type === 'feishu' || type === 'lark' || type === 'feishu_drive' || type === 'lark_drive'
@@ -579,7 +622,14 @@ async function ensureChildrenLoaded(id: string): Promise<boolean> {
 }
 
 const visibleTree = computed(() => {
-  const roots = resources.value.filter(r => !r.parent_id)
+  const query = jiraProjectFilterActive.value
+    ? jiraProjectFilter.value.trim().toLowerCase()
+    : ''
+  const roots = resources.value.filter(r => {
+    if (r.parent_id) return false
+    if (!query) return true
+    return `${r.name} ${r.external_id}`.toLowerCase().includes(query)
+  })
   const result: { resource: Resource; depth: number; noticeAfter?: boolean }[] = []
   function walk(items: Resource[], depth: number) {
     for (const r of items) {
@@ -747,6 +797,24 @@ const connectorDefs = computed<ConnectorDef[]>(() => [
     ],
   },
   {
+    // Jira: requirements (Epic/Story) and defects (Defect/Bug) are imported as
+    // Markdown documents. One data source binds to one or more projects; the
+    // content kind lives in settings so the same tenant can keep a requirement
+    // source and a defect source side by side.
+    type: 'jira',
+    available: true,
+    docUrl: 'https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/',
+    permissionDocUrl: 'https://id.atlassian.com/manage-profile/security/api-tokens',
+    permissionPageUrl: 'https://id.atlassian.com/manage-profile/security/api-tokens',
+    requiredPermissions: [],
+    fields: [
+      { key: 'base_url', labelKey: 'datasource.field.jiraBaseUrl', placeholder: 'https://honeywell.atlassian.net' },
+      { key: 'username', labelKey: 'datasource.field.jiraUsername', placeholder: 'name@honeywell.com', optional: true, hintKey: 'datasource.field.jiraUsernameHint' },
+      { key: 'token', labelKey: 'datasource.field.jiraPat', placeholder: 'PAT（Data Center / 带作用域的 API Token）', secret: true, optional: true, hintKey: 'datasource.field.jiraPatHint' },
+      { key: 'api_token', labelKey: 'datasource.field.jiraApiToken', placeholder: 'Cloud API Token', secret: true, optional: true, hintKey: 'datasource.field.jiraApiTokenHint' },
+    ],
+  },
+  {
     type: 'yuque',
     available: true,
     docUrl: 'https://www.yuque.com/yuque/developer/api',
@@ -861,6 +929,15 @@ const displayedCredentialFields = computed(() => {
 // then be closed — or reopened with a different form.
 let drawerSession = 0
 let tempDsPromise: Promise<string> | null = null
+// Set once a save in this session has committed the row. The draft cleanup on
+// close must never delete a source the user just saved, even if the id slot was
+// somehow not cleared (double submit, parent re-render, ...).
+let sessionCommitted = false
+// Whether the session currently open was started in edit mode. Read on the
+// open edge: a parent that clears its `dataSource` prop while closing would
+// otherwise make `isEdit` false by the time the close edge runs, and the draft
+// cleanup below would delete the just-closed (saved) source.
+let sessionIsEdit = false
 
 watch(visible, async (v) => {
   // Both edges start a new session: opening begins one, closing ends it.
@@ -869,7 +946,7 @@ watch(visible, async (v) => {
   // starting now may join, so the shared slot is emptied on both edges.
   tempDsPromise = null
   if (!v) {
-    if (!isEdit.value && tempDsId.value) {
+    if (!sessionIsEdit && tempDsId.value && !sessionCommitted) {
       try {
         await deleteDataSource(tempDsId.value)
       } catch {
@@ -877,8 +954,11 @@ watch(visible, async (v) => {
       }
       tempDsId.value = ''
     }
+    sessionCommitted = false
     return
   }
+  sessionCommitted = false
+  sessionIsEdit = isEdit.value
   step.value = isEdit.value ? 1 : 0
   testResult.value = ''
   testErrorMsg.value = ''
@@ -898,6 +978,7 @@ watch(visible, async (v) => {
   driveRootLoaded.value = false
   rssAuthHeaders.value = []
   gitlabProjects.value = []
+  jiraProjectFilter.value = ''
 
   if (isEdit.value && props.dataSource) {
     // Reset edit/replace toggle every open so an aborted replace doesn't
@@ -947,14 +1028,39 @@ watch(visible, async (v) => {
   } else {
     replaceCredentialsMode.value = false
     credentialsConfigured.value = false
-    form.value = {
-      name: '',
-      type: '',
-      config: { credentials: {}, resource_ids: [], settings: {} },
-      sync_schedule: '0 0 */6 * * *',
-      sync_mode: 'incremental',
-      conflict_strategy: 'overwrite',
-      sync_deletions: true,
+    const presetType = (props.presetType || '').trim()
+    const preset = presetType
+      ? connectorDefs.value.find(d => d.type === presetType)
+      : undefined
+    if (preset) {
+      form.value = {
+        name: props.presetName || t(`datasource.connector.${preset.type}`),
+        type: preset.type,
+        config: {
+          credentials: { ...(props.presetCredentials || {}) },
+          resource_ids: [],
+          settings: { ...(props.presetSettings || {}) },
+        },
+        sync_schedule: '0 0 */6 * * *',
+        sync_mode: 'incremental',
+        conflict_strategy: 'overwrite',
+        sync_deletions: true,
+      }
+      // The credentials arrived with the preset, so start on the resource picker
+      // step instead of asking the user to re-enter what they just typed.
+      step.value = 2
+      testResult.value = Object.keys(props.presetCredentials || {}).length > 0 ? 'success' : ''
+      void loadResources()
+    } else {
+      form.value = {
+        name: '',
+        type: '',
+        config: { credentials: {}, resource_ids: [], settings: {} },
+        sync_schedule: '0 0 */6 * * *',
+        sync_mode: 'incremental',
+        conflict_strategy: 'overwrite',
+        sync_deletions: true,
+      }
     }
   }
 })
@@ -1014,6 +1120,12 @@ function selectType(def: ConnectorDef) {
     form.value.config.settings = { ...form.value.config.settings, folder_mode: 'toc' }
   }
   if (isGitLabConnector(def.type)) addGitLabProject()
+  if (isJiraConnector(def.type)) {
+    form.value.config.settings = {
+      ...form.value.config.settings,
+      content_kind: form.value.config.settings.content_kind || 'requirement',
+    }
+  }
   rssAuthHeaders.value = []
   step.value = 1
 }
@@ -1405,6 +1517,13 @@ function validateStep1Fields(): boolean {
       return false
     }
   }
+  // Jira accepts either a Data Center PAT (bearer) or a Cloud API token
+  // (basic auth with the account e-mail), so neither single field is marked
+  // required — but one of them must be present.
+  if (isJiraConnector(form.value.type) && jiraCredentialsInvalid.value) {
+    MessagePlugin.warning(t('datasource.jira.tokenRequired'))
+    return false
+  }
   return true
 }
 
@@ -1439,6 +1558,15 @@ async function nextStep() {
   }
   if (step.value === 2 && form.value.type === 'nextcloud' && selectedResourceIds.value.length === 0) {
     MessagePlugin.warning(t('datasource.nextcloud.selectionRequired'))
+    return
+  }
+  // Jira has no "whole instance" scope: a project selection is mandatory.
+  if (step.value === 2 && isJiraConnector(form.value.type) && selectedResourceIds.value.length === 0) {
+    MessagePlugin.warning(t('datasource.jira.projectRequired'))
+    return
+  }
+  if (step.value === 1 && jiraJqlHasProjectClause.value) {
+    MessagePlugin.warning(t('datasource.jira.extraJqlProjectWarning'))
     return
   }
   step.value++
@@ -1539,6 +1667,7 @@ async function handleSubmit() {
       tempDsId.value = created.id
     }
 
+    sessionCommitted = true
     if (isEdit.value) {
       MessagePlugin.warning(t('datasource.updateSuccessSyncHint'))
     } else {
@@ -1651,6 +1780,8 @@ function resourceIconName(r: Resource): string {
       return 'book'
     case 'doc_category':
       return 'folder-open'
+    case 'project':
+      return 'root-list'
     default:
       return 'file'
   }
@@ -1674,6 +1805,7 @@ const resourceTypeLabelMap: Record<string, string> = {
   doc_category: 'datasource.resourceType.docCategory',
   book: 'datasource.resourceType.book',
   library: 'datasource.resourceType.library',
+  project: 'datasource.resourceType.project',
 }
 
 function resourceTypeLabel(type: string): string {
@@ -1913,6 +2045,47 @@ const drawerConfirmText = computed(() => {
         </div>
       </section>
 
+      <section v-if="isJiraConnector(form.type)" class="setting-drawer__section">
+        <h4 class="setting-drawer__section-title">{{ t('datasource.jira.contentTitle') }}</h4>
+        <div class="form-item form-item--flat">
+          <label class="form-label">{{ t('datasource.jira.contentKindLabel') }}</label>
+          <div class="option-group" role="radiogroup" :aria-label="t('datasource.jira.contentKindLabel')">
+            <button
+              v-for="kind in JIRA_CONTENT_KINDS"
+              :key="kind"
+              type="button"
+              class="option-pill"
+              :class="{ 'is-active': jiraContentKind === kind }"
+              role="radio"
+              :aria-checked="jiraContentKind === kind"
+              @click="jiraContentKind = kind"
+            >
+              {{ t(`datasource.jira.contentKind.${kind}`) }}
+            </button>
+          </div>
+          <p class="form-desc">{{ t(`datasource.jira.contentKindHint.${jiraContentKind}`) }}</p>
+        </div>
+        <div class="form-item">
+          <label class="form-label">{{ t('datasource.jira.extraJqlLabel') }}</label>
+          <t-input
+            v-model="form.config.settings.jql"
+            :placeholder="t('datasource.jira.extraJqlPlaceholder')"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p class="form-desc">{{ t('datasource.jira.extraJqlHint') }}</p>
+          <p v-if="jiraJqlHasProjectClause" class="form-desc jira-jql-warning">
+            <t-icon name="error-circle-filled" class="jira-jql-warning__icon" />
+            {{ t('datasource.jira.extraJqlProjectWarning') }}
+          </p>
+        </div>
+        <div class="form-item form-item--flat">
+          <label class="form-label">{{ t('datasource.jira.includeCommentsLabel') }}</label>
+          <t-switch v-model="form.config.settings.include_comments" />
+          <p class="form-desc">{{ t('datasource.jira.includeCommentsHint') }}</p>
+        </div>
+      </section>
+
       <section class="setting-drawer__section">
         <h4 class="setting-drawer__section-title">{{ t('datasource.credentialsLabel') }}</h4>
 
@@ -2096,6 +2269,19 @@ const drawerConfirmText = computed(() => {
       <template v-else>
       <h4 class="setting-drawer__section-title">{{ t('datasource.step.resources') }}</h4>
       <p class="ds-resource-hint">{{ t('datasource.resourceHint') }}</p>
+
+      <div v-if="isJiraConnector(form.type)" class="ds-resource-filter">
+        <t-input
+          v-model="jiraProjectFilter"
+          :placeholder="t('datasource.jira.projectFilterPlaceholder')"
+          clearable
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="ds-resource-filter__count">
+          {{ t('datasource.jira.projectFilterCount', { shown: visibleTree.length, total: resources.length }) }}
+        </span>
+      </div>
 
       <!-- Drive (云盘) root input: shown alongside the tree (not as a switch).
            The user supplies a folder_token (or a Drive folder URL) and clicks
@@ -2903,6 +3089,33 @@ const drawerConfirmText = computed(() => {
   font-size: var(--app-text-sm);
   line-height: 1.5;
   color: var(--td-text-color-placeholder);
+}
+
+/* Jira project filter: the picker can list hundreds of projects. */
+.ds-resource-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.ds-resource-filter__count {
+  flex-shrink: 0;
+  font-size: var(--app-text-sm);
+  color: var(--td-text-color-placeholder);
+  white-space: nowrap;
+}
+
+.jira-jql-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--td-warning-color);
+}
+
+.jira-jql-warning__icon {
+  margin-top: 2px;
+  flex-shrink: 0;
 }
 
 /* Drive (云盘) root folder_token input - shown before the lazy-load tree. */

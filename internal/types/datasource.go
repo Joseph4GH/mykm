@@ -44,6 +44,9 @@ const (
 	ConnectorTypeIMA         = "ima"
 	ConnectorTypeSeafile     = "seafile"
 	ConnectorTypeNextcloud   = "nextcloud"
+	// ConnectorTypeJira imports Jira Cloud / Data Center issues (Epic, Story,
+	// Defect, ...) as Markdown documents.
+	ConnectorTypeJira = "jira"
 
 	// Sync modes
 	SyncModeIncremental = "incremental"

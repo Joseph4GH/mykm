@@ -487,7 +487,32 @@ export default {
       ima: 'Tencent IMA',
       gitlab: 'GitLab',
       nextcloud: 'Nextcloud',
-      seafile: 'Seafile'
+      seafile: 'Seafile',
+      jira: 'Jira'
+    },
+    jira: {
+      contentTitle: 'Content to ingest',
+      projectFilterPlaceholder: 'Filter by project key or name',
+      projectFilterCount: '{shown}/{total} projects',
+      extraJqlProjectWarning: 'Do not repeat `project = …` in the extra JQL: the projects are already selected in the previous step and the two conditions are intersected, which usually matches nothing.',
+      contentKindLabel: 'Content type',
+      contentKind: {
+        requirement: 'Requirements (Epic / Story)',
+        defect: 'Defects (Defect / Bug)',
+        all: 'All issues',
+      },
+      contentKindHint: {
+        requirement: 'Only Jira issues of type Epic and Story are synced.',
+        defect: 'Only Jira issues of type Defect and Bug are synced.',
+        all: 'Sync every issue matching the default requirement and defect types.',
+      },
+      extraJqlLabel: 'Additional JQL filter (optional)',
+      extraJqlPlaceholder: 'e.g. labels = "knowledge-base"',
+      extraJqlHint: 'Appended after the project and issue-type conditions to limit the sync to specific labels, components or statuses.',
+      includeCommentsLabel: 'Include comments',
+      includeCommentsHint: 'Every issue comment is written into its document, which costs extra sync time and API calls.',
+      tokenRequired: 'Enter a PAT or a Cloud API token',
+      projectRequired: 'Select at least one Jira project',
     },
     connectorDesc: {
       feishu: 'Sync documents, spreadsheets and files from Feishu Wiki',
@@ -502,7 +527,8 @@ export default {
       ima: 'Sync documents, notes and files from Tencent IMA knowledge bases (AI sessions and video parses are not supported)',
       gitlab: 'Sync files from GitLab projects',
       nextcloud: 'Sync folders and files from Nextcloud over WebDAV',
-      seafile: 'Sync folders and files from Seafile libraries'
+      seafile: 'Sync folders and files from Seafile libraries',
+      jira: 'Sync Jira requirements (Epic / Story) and defects (Defect) as Markdown'
     },
     drive: {
       folderTokenLabel: 'Drive folder token',
@@ -535,6 +561,13 @@ export default {
       confluencePatHint: 'Optional. When provided, uses Bearer authentication; username and password are not required.',
       confluencePassword: 'Server/DC password',
       confluenceApiToken: 'Cloud API token',
+      jiraBaseUrl: 'Jira site URL',
+      jiraUsername: 'Account e-mail (required for Cloud)',
+      jiraUsernameHint: 'Cloud sites authenticate with e-mail + API token. Leave empty when using a Data Center PAT.',
+      jiraPat: 'PAT (Bearer token)',
+      jiraPatHint: 'Use for Data Center or scoped tokens; requests authenticate with the Bearer scheme.',
+      jiraApiToken: 'Cloud API token',
+      jiraApiTokenHint: 'Use for Atlassian Cloud sites together with the account e-mail above.',
       imaClientId: 'IMA ClientID',
       imaApiKey: 'IMA APIKey',
       baseUrl: 'Base URL (optional)',
@@ -633,7 +666,8 @@ export default {
       wikiSpace: 'Wiki Space',
       docCategory: 'Document Tag',
       book: 'Yuque Book',
-      library: 'Seafile Library'
+      library: 'Seafile Library',
+      project: 'Jira project'
     },
     resourceUnavailable: 'Deleted or unavailable',
     neverSynced: 'Never synced',

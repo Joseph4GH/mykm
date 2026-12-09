@@ -13,6 +13,9 @@ export const SETTINGS_SECTION_MIN_ROLE: Record<string, SettingsRoleKey> = {
   weknoracloud: 'admin',
   models: 'viewer',
   websearch: 'admin',
+  // Honeywell (Atlassian) sync data sources hold a PAT and create sync jobs;
+  // the datasource API is Admin+ on the server.
+  honeywell: 'admin',
   chathistory: 'admin',
   vectorstore: 'admin',
   parser: 'admin',

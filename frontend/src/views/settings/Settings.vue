@@ -93,6 +93,11 @@
           <WebSearchSettings />
         </div>
 
+        <!-- Honeywell（Atlassian）集成：Confluence 页面与 Jira 需求/缺陷 -->
+        <div v-if="currentSection === 'honeywell'" class="section">
+          <HoneywellSettings />
+        </div>
+
         <!-- 消息管理 -->
         <div v-if="currentSection === 'chathistory'" class="section">
           <ChatHistorySettings />
@@ -220,6 +225,7 @@ import ModelSettings from './ModelSettings.vue'
 import ModelCatalog from '../system/ModelCatalog.vue'
 import OllamaSettings from './OllamaSettings.vue'
 import WebSearchSettings from './WebSearchSettings.vue'
+import HoneywellSettings from './HoneywellSettings.vue'
 import ChatHistorySettings from './ChatHistorySettings.vue'
 import MemorySettings from './MemorySettings.vue'
 import EnvVarSettings from './EnvVarSettings.vue'
@@ -368,6 +374,7 @@ const navItems = computed(() => {
     { key: 'ollama', icon: 'server', label: 'Ollama' },
     { key: 'models', icon: 'control-platform', label: t('settings.modelManagement') },
     { key: 'websearch', icon: 'search', label: t('settings.webSearchConfig') },
+    { key: 'honeywell', icon: 'task', label: t('honeywell.navLabel') },
     { key: 'chathistory', icon: 'chat', label: t('chatHistorySettings.title') },
     { key: 'defaults', icon: 'setting-1', label: t('defaultSettings.title') },
     { key: 'memory', icon: 'bulletpoint', label: t('memoryWorkspaceSettings.title') },
@@ -426,6 +433,11 @@ const navGroups = computed<NavGroup[]>(() => {
       key: 'integrations',
       label: t('integrations.title'),
       items: pickItems(INTEGRATION_PREVIEW_ITEMS.map((item) => integrationSectionKey(item.key))),
+    },
+    {
+      key: 'enterprise',
+      label: t('settings.navGroups.enterprise'),
+      items: pickItems(['honeywell']),
     },
     {
       key: 'data_extensions',

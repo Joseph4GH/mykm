@@ -776,7 +776,8 @@ export default {
       wikiSpace: 'Пространство вики',
       docCategory: 'Тег документа',
       book: 'База знаний Yuque',
-      library: 'Библиотека Seafile'
+      library: 'Библиотека Seafile',
+      project: 'Проект Jira'
     },
     resourceUnavailable: 'Удалено или недоступно',
     scheduleHuman: {
@@ -800,6 +801,13 @@ export default {
       confluencePatHint: 'Необязательно. При указании используется Bearer-аутентификация; имя пользователя и пароль не требуются.',
       confluencePassword: 'Пароль Server/DC',
       confluenceApiToken: 'API-токен Cloud',
+      jiraBaseUrl: 'Адрес сайта Jira',
+      jiraUsername: 'Эл. почта (обязательна для Cloud)',
+      jiraUsernameHint: 'Облачные сайты используют аутентификацию «почта + API-токен». При использовании PAT Data Center поле можно оставить пустым.',
+      jiraPat: 'PAT (токен Bearer)',
+      jiraPatHint: 'Для Data Center и токенов с областями; запросы аутентифицируются по схеме Bearer.',
+      jiraApiToken: 'Cloud API-токен',
+      jiraApiTokenHint: 'Для сайтов Atlassian Cloud вместе с эл. почтой выше.',
       clientId: 'Client ID',
       clientSecret: 'Client Secret',
       operatorId: 'Union ID оператора',
@@ -816,6 +824,30 @@ export default {
     confluence: {
       cloudFolderLimitation: 'Confluence Cloud пока не может показать здесь страницы из папок верхнего уровня пространства; при выборе всего пространства они будут синхронизированы.'
     },
+    jira: {
+      contentTitle: 'Загружаемый контент',
+      projectFilterPlaceholder: 'Фильтр по ключу или названию проекта',
+      projectFilterCount: 'Проектов: {shown}/{total}',
+      extraJqlProjectWarning: 'Не указывайте project = … в дополнительном JQL: проекты уже выбраны на предыдущем шаге, а условия пересекаются — обычно это не находит ничего.',
+      contentKindLabel: 'Тип контента',
+      contentKind: {
+        requirement: 'Требования (Epic / Story)',
+        defect: 'Дефекты (Defect / Bug)',
+        all: 'Все задачи',
+      },
+      contentKindHint: {
+        requirement: 'Синхронизируются только задачи Jira типов Epic и Story.',
+        defect: 'Синхронизируются только задачи Jira типов Defect и Bug.',
+        all: 'Синхронизируются все задачи, попадающие под типы требований и дефектов по умолчанию.',
+      },
+      extraJqlLabel: 'Дополнительный фильтр JQL (необязательно)',
+      extraJqlPlaceholder: 'например, labels = "knowledge-base"',
+      extraJqlHint: 'Добавляется после условий проекта и типа задачи, чтобы ограничить синхронизацию метками, компонентами или статусами.',
+      includeCommentsLabel: 'Загружать комментарии',
+      includeCommentsHint: 'Комментарии каждой задачи попадут в документ, что увеличит время синхронизации и число запросов.',
+      tokenRequired: 'Укажите PAT или Cloud API-токен',
+      projectRequired: 'Выберите хотя бы один проект Jira',
+    },
     connectorDesc: {
       feishu: 'Синхронизация документов, таблиц и файлов из Feishu Wiki',
       lark: 'Синхронизация документов, таблиц и файлов из Lark Wiki',
@@ -829,7 +861,8 @@ export default {
       rss: 'Синхронизация статей из лент RSS / Atom',
       gitlab: 'Синхронизация файлов из проектов GitLab',
       nextcloud: 'Синхронизация папок и файлов Nextcloud через WebDAV',
-      seafile: 'Синхронизация папок и файлов из библиотек Seafile'
+      seafile: 'Синхронизация папок и файлов из библиотек Seafile',
+      jira: 'Синхронизация требований (Epic / Story) и дефектов (Defect) Jira в Markdown'
     },
     connector: {
       feishu: 'Feishu (Фэйшу)',
@@ -844,7 +877,8 @@ export default {
       rss: 'RSS / Atom лента',
       gitlab: 'GitLab',
       nextcloud: 'Nextcloud',
-      seafile: 'Seafile'
+      seafile: 'Seafile',
+      jira: 'Jira'
     },
     logDetail: {
       startTime: 'Время начала',

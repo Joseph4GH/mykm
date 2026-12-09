@@ -39,6 +39,7 @@ const (
 	ChannelIMA              = "ima"               // Tencent IMA (ima.qq.com)
 	ChannelSeafile          = "seafile"           // Seafile
 	ChannelNextcloud        = "nextcloud"         // Nextcloud
+	ChannelJira             = "jira"              // Atlassian Jira (issues)
 )
 
 // Knowledge parse status constants
