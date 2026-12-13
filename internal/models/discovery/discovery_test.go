@@ -1,6 +1,9 @@
 package discovery
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNormalizePlainOpenAIEntry(t *testing.T) {
 	// A vanilla OpenAI /models entry carries nothing but an id; the caller
@@ -163,5 +166,34 @@ func TestProtocolFromEndpoints(t *testing.T) {
 		if got := protocolFromEndpoints(tc.endpoints); got != tc.want {
 			t.Errorf("protocolFromEndpoints(%v) = %q, want %q", tc.endpoints, got, tc.want)
 		}
+	}
+}
+
+func TestResponseErrorNamesTheCopilotCredentialKind(t *testing.T) {
+	// Reproduced against api.githubcopilot.com: a classic ghp_ token gets this
+	// 400 while the Copilot CLI's gho_ token gets 200 on the same host. The
+	// error must say the token kind is wrong, otherwise it reads like a retry.
+	err := responseError("https://api.githubcopilot.com/models", 400,
+		`checking third-party user token: bad request: Personal Access Tokens are not supported for this endpoint`)
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	got := err.Error()
+	if !strings.Contains(got, "Personal Access Tokens are not supported") {
+		t.Fatalf("upstream message lost: %q", got)
+	}
+	if !strings.Contains(got, "copilot login") {
+		t.Fatalf("missing actionable hint: %q", got)
+	}
+}
+
+func TestResponseErrorLeavesOtherFailuresAlone(t *testing.T) {
+	err := responseError("https://api.example.com/models", 401, `{"message":"invalid api key"}`)
+	got := err.Error()
+	if strings.Contains(got, "copilot login") {
+		t.Fatalf("hint leaked into an unrelated vendor: %q", got)
+	}
+	if !strings.Contains(got, "returned 401") {
+		t.Fatalf("status lost: %q", got)
 	}
 }

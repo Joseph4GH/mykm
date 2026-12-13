@@ -8,11 +8,15 @@
 //     extra Copilot API token in the path — the GitHub token obtained by
 //     `copilot login` is the whole credential
 //     (https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference).
-//     Documented token kinds are fine-grained PATs holding the "Copilot
-//     Requests" permission, OAuth tokens from the Copilot CLI app and OAuth
-//     tokens from the gh app. Classic `ghp_` PATs are absent from that list,
-//     although a classic token carrying the `copilot` scope is accepted by the
-//     API in practice, so the editor does not reject them;
+//     Only OAuth user tokens work here: the ones the Copilot CLI app stores
+//     (`gho_`) and the ones `gh auth login` mints through the browser
+//     (`ghu_`/`gho_`). Personal access tokens — classic `ghp_` and
+//     fine-grained `github_pat_` alike, whatever scopes they carry — are
+//     rejected by this host with
+//     `400 checking third-party user token: bad request: Personal Access
+//     Tokens are not supported for this endpoint`. That is why `gh auth token`
+//     is only a valid source when gh itself signed in via the browser: if the
+//     environment authenticated gh with a PAT, the printed token fails here;
 //   - the backend identifies the calling editor through
 //     `Copilot-Integration-Id: vscode-chat` plus `Editor-Version` and
 //     `Editor-Plugin-Version`. Those headers are required by every third-party
@@ -132,19 +136,24 @@ func newGithubCopilotProvider() *Definition {
 		CredentialLabels: []CredentialLabel{{
 			Label:       "GitHub token",
 			Labels:      map[string]string{"zh-CN": "GitHub Token（Copilot 订阅凭证）"},
-			Placeholder: "gho_… / ghu_… / github_pat_…",
-			Hint: "Run copilot login (or gh auth login) once, then paste that token — " +
-				"gh auth token prints it; on macOS, " +
-				"security find-generic-password -s github-copilot-app -w reads the keychain entry. " +
-				"A fine-grained PAT with the Copilot Requests permission also works. " +
+			Placeholder: "gho_… / ghu_…",
+			Hint: "Paste the OAuth token that `copilot login` stored — on macOS " +
+				"`security find-generic-password -s github-copilot-app -w` prints it. " +
+				"`gh auth token` works only when gh itself signed in through the browser " +
+				"(the token starts with gho_ or ghu_). Personal access tokens — ghp_ and " +
+				"github_pat_ alike — are refused by this endpoint with 400 " +
+				"「Personal Access Tokens are not supported for this endpoint」. " +
+				"Run `copilot login` first when no login exists. " +
 				"Copilot Business / Enterprise seats behind a host-restricted network must " +
 				"set Base URL to https://api.business.githubcopilot.com or " +
 				"https://api.enterprise.githubcopilot.com.",
 			Hints: map[string]string{
-				"zh-CN": "先在本机执行一次 copilot login（或 gh auth login），再把它的 token 填进来：" +
-					"gh auth token 可直接输出；macOS 也可用 " +
-					"security find-generic-password -s github-copilot-app -w 读取钥匙串。" +
-					"也支持带「Copilot Requests」权限的细粒度 PAT。" +
+				"zh-CN": "填 `copilot login` 保存的 OAuth token —— macOS 可直接用 " +
+					"`security find-generic-password -s github-copilot-app -w` 读取。" +
+					"`gh auth token` 仅在 gh 本身通过浏览器登录时可用（token 以 gho_ 或 ghu_ 开头）；" +
+					"个人访问令牌（ghp_ 与 github_pat_ 都算）会被该接口直接拒绝：" +
+					"400「Personal Access Tokens are not supported for this endpoint」。" +
+					"本机还没有登录态时，先执行一次 `copilot login`。" +
 					"若订阅为 Business / Enterprise 且网络只放行专用主机，请把 Base URL 改成 " +
 					"https://api.business.githubcopilot.com 或 https://api.enterprise.githubcopilot.com。",
 			},

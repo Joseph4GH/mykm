@@ -327,10 +327,11 @@ WeMM 的模板已经包含所需特殊 token，保留 vLLM 的 `add_special_toke
 Copilot 按坐席（seat）的请求额度计费，而不是按 token 计价，所以接入方式与按量厂商不同：WeKnora 把它当作一个 OpenAI 兼容厂商，凭证填的是 GitHub 登录态 token，请求直接打到 Copilot API。
 
 1. 在本机完成一次订阅登录：`copilot login`；企业数据驻留实例用 `copilot login --host https://example.ghe.com`。
-2. 取回该登录态 token：`gh auth token` 直接输出，或 macOS 钥匙串 `security find-generic-password -s github-copilot-app -w`；也支持带「Copilot Requests」权限的细粒度 PAT（经典 `ghp_` 不在官方支持列表，虽然带 `copilot` scope 时也能用）。
-3. 模型管理 → 添加模型 → 服务商选 **GitHub Copilot**，粘贴 token。默认地址 `https://api.githubcopilot.com`。
-4. Business / Enterprise 坐席如果网络只放行订阅专用主机，把地址换成 `https://api.business.githubcopilot.com` 或 `https://api.enterprise.githubcopilot.com`；基础地址本身可编辑，无需额外字段。
-5. 模型名不用手填：Base URL 与 token 填好后，下拉会自动换成 **这台订阅实际可用的模型**（服务端用该凭证请求 `GET /models`），旁边的「重新获取」可跳过缓存重读一次。选中条目会带出上下文窗口、输出上限、视觉能力，以及该模型必须使用的协议。
+2. 取回该登录态 token：macOS 用 `security find-generic-password -s github-copilot-app -w` 读钥匙串（形如 `gho_…`）。`gh auth token` 也可以用，但前提是 gh 本身通过浏览器登录（token 以 `gho_` / `ghu_` 开头）——如果 gh 当初是用 PAT 登录的，它输出的 `ghp_…` 会被 Copilot API 拒绝。
+3. **不要用个人访问令牌（PAT）**：`ghp_` 与 `github_pat_`（即使带「Copilot Requests」权限）都会返回 `400 checking third-party user token: bad request: Personal Access Tokens are not supported for this endpoint`。这个接口只认 OAuth 用户令牌。
+4. 模型管理 → 添加模型 → 服务商选 **GitHub Copilot**，粘贴 token。默认地址 `https://api.githubcopilot.com`。
+5. Business / Enterprise 坐席如果网络只放行订阅专用主机，把地址换成 `https://api.business.githubcopilot.com` 或 `https://api.enterprise.githubcopilot.com`；基础地址本身可编辑，无需额外字段。
+6. 模型名不用手填：Base URL 与 token 填好后，下拉会自动换成 **这台订阅实际可用的模型**（服务端用该凭证请求 `GET /models`），旁边的「重新获取」可跳过缓存重读一次。选中条目会带出上下文窗口、输出上限、视觉能力，以及该模型必须使用的协议。
 
 Copilot 不提供静态模型目录：一个坐席能用到哪些模型由订阅计划决定，写死一份快照只会变成"选得到、调不通"。因此编辑器对该厂商走实时列表，列表里只保留上游标记为可用的条目（`policy.state=disabled` 的会被隐藏，数量在列表下方注明）；订阅未包含的模型由上游返回 `model_not_supported`，此时换模型或升级计划，而不是改协议。
 

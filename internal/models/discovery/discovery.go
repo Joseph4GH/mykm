@@ -119,7 +119,7 @@ func List(ctx context.Context, req Request) ([]Model, error) {
 		return nil, fmt.Errorf("read response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s returned %d: %s", url, resp.StatusCode, snippet(body))
+		return nil, responseError(url, resp.StatusCode, snippet(body))
 	}
 
 	entries, err := parse(body)
@@ -299,6 +299,18 @@ func snippet(body []byte) string {
 		return s[:limit] + "…"
 	}
 	return s
+}
+
+// responseError turns a non-200 answer into an actionable error. Copilot
+// validates the credential kind before anything else, and its 400 for a
+// personal access token reads like a transient problem — the fix is a
+// different token, not a retry, so name the token it wants.
+func responseError(url string, status int, msg string) error {
+	if strings.Contains(msg, "Personal Access Tokens are not supported") {
+		msg += " (this endpoint needs an OAuth user token from `copilot login`; " +
+			"ghp_ and github_pat_ tokens are rejected)"
+	}
+	return fmt.Errorf("GET %s returned %d: %s", url, status, msg)
 }
 
 func mapAt(m map[string]any, key string) map[string]any {
