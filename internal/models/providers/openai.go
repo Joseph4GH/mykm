@@ -78,7 +78,10 @@ func newOpenaiProvider() *Definition {
 		Order:        30,
 		RequiresAuth: true,
 		Auth:         AuthBearer,
-		URLPatterns:  []string{"api.openai.com"},
+		// api.openai.com/v1/models lists what the key may call; relays that
+		// reuse this vendor id answer the same shape.
+		DiscoverModels: true,
+		URLPatterns:    []string{"api.openai.com"},
 		DefaultBaseURLs: map[types.ModelType]string{
 			types.ModelTypeKnowledgeQA: OpenaiBaseURL,
 			types.ModelTypeEmbedding:   OpenaiBaseURL,

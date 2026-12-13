@@ -46,16 +46,20 @@ var genericIcon []byte
 
 func newGenericProvider() *Definition {
 	return &Definition{
-		ID:              GenericID,
-		Name:            "Custom (OpenAI-compatible)",
-		Names:           map[string]string{"zh-CN": "自定义 (OpenAI兼容接口)"},
-		Description:     "Any OpenAI-compatible endpoint (vLLM, SGLang, Xinference, Ollama, ...)",
-		Descriptions:    map[string]string{"zh-CN": "任意 OpenAI 兼容接口（vLLM、SGLang、Xinference、Ollama 等）"},
-		Icon:            genericIcon,
-		API:             api.APIOpenAICompletions,
-		Order:           0,
-		RequiresAuth:    false,
-		Auth:            AuthBearer,
+		ID:           GenericID,
+		Name:         "Custom (OpenAI-compatible)",
+		Names:        map[string]string{"zh-CN": "自定义 (OpenAI兼容接口)"},
+		Description:  "Any OpenAI-compatible endpoint (vLLM, SGLang, Xinference, Ollama, ...)",
+		Descriptions: map[string]string{"zh-CN": "任意 OpenAI 兼容接口（vLLM、SGLang、Xinference、Ollama 等）"},
+		Icon:         genericIcon,
+		API:          api.APIOpenAICompletions,
+		Order:        0,
+		RequiresAuth: false,
+		Auth:         AuthBearer,
+		// Self-hosted OpenAI facades (vLLM, SGLang, Xinference, Ollama's
+		// compat layer) all answer /models, so the picker can list what the
+		// endpoint actually serves instead of asking the operator to type it.
+		DiscoverModels:  true,
 		DefaultBaseURLs: map[types.ModelType]string{},
 		ModelTypes: []types.ModelType{
 			types.ModelTypeKnowledgeQA,

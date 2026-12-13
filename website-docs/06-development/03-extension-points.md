@@ -311,6 +311,7 @@ type Definition struct {
     Compat           VendorCompat       // 各协议的厂商级兼容默认值
     ThinkingLevels   api.ThinkingLevelMap
     Order            int                // 厂商列表排序
+    DiscoverModels   bool               // 厂商提供 GET /models，编辑器用实时列表填模型下拉
     // 可选钩子
     Endpoint  func(req EndpointRequest) (url string, query map[string]string)
     PreferAPI func(baseURL string, spec models.ModelSpec) api.API
@@ -341,23 +342,24 @@ type Transcriber interface {
 
 ### 现有实现
 
-- **厂商**：`internal/models/providers/` 定义 31 个内置厂商，一个厂商一份（`aliyun.go`、`deepseek.go`、`generic.go`、`weknoracloud.go` 等），由 `builtin.go` 的 `Builtins()` 显式列出；图标在 `providers/assets/<id>.svg`。
+- **厂商**：`internal/models/providers/` 定义 32 个内置厂商，一个厂商一份（`aliyun.go`、`deepseek.go`、`generic.go`、`weknoracloud.go` 等），由 `builtin.go` 的 `Builtins()` 显式列出；图标在 `providers/assets/<id>.svg`。
 - **协议**：`internal/models/api/<protocol>`。对话 `openaicompletions`、`openairesponses`、`anthropicmessages`、`googlegenai`；向量 `openaiembeddings`、`dashscopeembeddings`、`arkembeddings`、`googleembeddings`；重排 `cohererank`、`dashscoperank`、`nimrerank`、`tencentlkeap`、`volcengineknowledge`、`teirank`、`pineconerank`；语音 `openaitranscriptions`、`openaichataudio`。
 - **模型目录**：`internal/models/catalog/data/seed.json`（模型元数据）+ `overrides.json`（协议、思考映射与 compat 修正）→ 由脚本生成 `models.generated.json`，编译时嵌入。
+- **模型发现**：`internal/models/discovery` 用一个归一化解析器读上游 `GET /models`（OpenAI 简式 `{data:[{id}]}` 与带 `capabilities` / `supported_endpoints` / `policy` 的扩展式都吃），厂商定义里 `DiscoverModels: true` 即可让编辑器改用它；接口是 `POST /api/v1/models/catalog/discover`。
 - **运行时**：`internal/models/runtime` 组合厂商定义与目录（`New()`），应用部署叠加 `config/models.json`，并为每个模型行解析出协议、端点和兼容设置。
 
 ### 新增步骤
 
 1. **新建厂商定义**：`internal/models/providers/<id>.go`，声明名称、支持的模型类型、各类型默认地址、鉴权方式、协议默认值及特殊端点钩子，并在包注释中写明官方文档依据；
 2. **注册点一：`internal/models/providers/builtin.go`** — 把 `new<Id>Provider()` 加进 `Builtins()`；图标放入 `providers/assets/<id>.svg`；
-3. **注册点二：模型目录** — 在 `internal/models/catalog/data/seed.json` 中为该厂商加一个条目（即使暂时没有模型也要有空列表，运行时按厂商 ID 读取目录），维护模型元数据；协议、思考映射与 compat 修正写在 `overrides.json`。模型键包含类型与 id / match，同名的对话和向量模型可以共存；
+3. **注册点二：模型目录** — 在 `internal/models/catalog/data/seed.json` 中为该厂商加一个条目（即使暂时没有模型也要有空列表，运行时按厂商 ID 读取目录），维护模型元数据；协议、思考映射与 compat 修正写在 `overrides.json`。模型键包含类型与 id / match，同名的对话和向量模型可以共存。若该厂商的可用模型由账号/订阅决定（`DiscoverModels: true`），这里保持空列表即可——列表由上游 `GET /models` 实时给出，快照只会过时；
 4. **生成目录**：执行 `make model-catalog-generate`。生成文件不要手改；
 5. **新协议（可选）**：已有协议能覆盖时直接复用；确需新协议时新增 `internal/models/api/<protocol>` 包，并在对应工厂的协议分支中接入（对话 `internal/models/chat/chat.go` 的 `NewRemoteChat`、向量 `internal/models/embedding/protocol.go`、重排 `internal/models/rerank/reranker.go`、语音 `internal/models/asr/protocol.go`）；
 6. **校验**：运行 `make model-catalog-check`。
 
 `make model-catalog-check` 先检查生成数据是否过期，再运行 `internal/models/...` 的全部测试：`providers` 的注册与图标检查；`runtime` 的解析与叠加；`parity` 包的**不变量**（每个模型条目的字段合法性、compat 键名可解码、上下文与最大输出自洽）和**逐模型出站请求检查**（每个对话模型在思考开 / 关两种情况下只能出现一个输出上限字段；不支持采样参数的模型不得带 temperature；始终思考的模型不得收到关闭开关等）。新厂商和新模型违反这些规则时测试直接失败，无需单独写用例。
 
-前端不需要改动：厂商下拉、图标、额外字段、模型目录都由 `GET /api/v1/models/providers` 动态渲染。开箱即用的内置模型行由运维在 `config/builtin_models.yaml` 中声明，与厂商定义无关。
+前端不需要改动：厂商下拉、图标、额外字段、模型目录都由 `GET /api/v1/models/providers` 动态渲染（`supportsModelDiscovery` 决定模型下拉走实时列表还是目录）。开箱即用的内置模型行由运维在 `config/builtin_models.yaml` 中声明，与厂商定义无关。
 
 ### 维护已有厂商
 

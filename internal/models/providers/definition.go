@@ -211,6 +211,13 @@ type Definition struct {
 	// DefaultAPIKey is a deployment-level key from config/models.json used
 	// when the model row stores none.
 	DefaultAPIKey string
+	// DiscoverModels declares that the vendor answers GET <base>/models, so
+	// the editor can fill the model picker from the live list instead of a
+	// catalog snapshot. Subscription vendors (GitHub Copilot) need this:
+	// which models a seat may call is decided by the plan, not by us, and the
+	// answer changes without a release. Vendors whose /models is absent or
+	// unrelated to the chat surface keep it off.
+	DiscoverModels bool
 }
 
 // Config is the operator-supplied configuration of one model row.

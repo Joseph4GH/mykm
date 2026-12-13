@@ -281,7 +281,7 @@ WeMM 的模板已经包含所需特殊 token，保留 vLLM 的 `add_special_toke
 
 ## 内置厂商
 
-内置 31 个厂商，另可通过 Ollama 接入本地模型。各厂商支持的模型类型如下（✓ 表示支持）：
+内置 32 个厂商，另可通过 Ollama 接入本地模型。各厂商支持的模型类型如下（✓ 表示支持）：
 
 | 厂商 | ID | 对话 | 向量 | 重排 | 视觉 | 语音 |
 | --- | --- | :-: | :-: | :-: | :-: | :-: |
@@ -305,6 +305,7 @@ WeMM 的模板已经包含所需特殊 token，保留 vLLM 的 `add_special_toke
 | Azure OpenAI | `azure_openai` | ✓ | ✓ | | ✓ | |
 | Anthropic | `anthropic` | ✓ | | | | |
 | Google Gemini | `gemini` | ✓ | ✓ | | | |
+| GitHub Copilot | `github-copilot` | ✓ | ✓ | | ✓ | |
 | OpenRouter | `openrouter` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | LiteLLM | `litellm` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Requesty | `requesty` | ✓ | ✓ | | ✓ | ✓ |
@@ -320,6 +321,28 @@ WeMM 的模板已经包含所需特殊 token，保留 vLLM 的 `add_special_toke
 表中的「视觉」指可在视觉模型类型下选择该厂商；对话模型本身是否接受图片，以模型目录和「支持视觉/多模态」开关为准。WeKnora 云服务需先在设置中保存云服务凭证，模型名称可选 `chat`、`embedding`、`rerank`、`vlm`。
 
 厂商列表、默认地址和模型目录由服务端下发（`GET /api/v1/models/providers`），运维可以通过[部署叠加](#部署叠加-config-models-json)修改或新增厂商。
+
+### GitHub Copilot 订阅
+
+Copilot 按坐席（seat）的请求额度计费，而不是按 token 计价，所以接入方式与按量厂商不同：WeKnora 把它当作一个 OpenAI 兼容厂商，凭证填的是 GitHub 登录态 token，请求直接打到 Copilot API。
+
+1. 在本机完成一次订阅登录：`copilot login`；企业数据驻留实例用 `copilot login --host https://example.ghe.com`。
+2. 取回该登录态 token：`gh auth token` 直接输出，或 macOS 钥匙串 `security find-generic-password -s github-copilot-app -w`；也支持带「Copilot Requests」权限的细粒度 PAT（经典 `ghp_` 不在官方支持列表，虽然带 `copilot` scope 时也能用）。
+3. 模型管理 → 添加模型 → 服务商选 **GitHub Copilot**，粘贴 token。默认地址 `https://api.githubcopilot.com`。
+4. Business / Enterprise 坐席如果网络只放行订阅专用主机，把地址换成 `https://api.business.githubcopilot.com` 或 `https://api.enterprise.githubcopilot.com`；基础地址本身可编辑，无需额外字段。
+5. 模型名不用手填：Base URL 与 token 填好后，下拉会自动换成 **这台订阅实际可用的模型**（服务端用该凭证请求 `GET /models`），旁边的「重新获取」可跳过缓存重读一次。选中条目会带出上下文窗口、输出上限、视觉能力，以及该模型必须使用的协议。
+
+Copilot 不提供静态模型目录：一个坐席能用到哪些模型由订阅计划决定，写死一份快照只会变成"选得到、调不通"。因此编辑器对该厂商走实时列表，列表里只保留上游标记为可用的条目（`policy.state=disabled` 的会被隐藏，数量在列表下方注明）；订阅未包含的模型由上游返回 `model_not_supported`，此时换模型或升级计划，而不是改协议。
+
+协议按上游的 `supported_endpoints` 自动落到行上：只有 `/responses` 的家族（`gpt-6*`、`gpt-5.6*`、`gpt-5.4-nano` 等）会把该行的 `extra_config.api` 写成 `openai-responses`，其余留空走厂商默认的 Chat Completions；上游声明了 `reasoning_effort` 的模型同时把 `thinking_format: openai` 写进该行 `spec.compat`，否则保持厂商默认的「不传思考参数」。这些值只在字段为空时写入，人工填过的不会被覆盖。
+
+若出网经代理的 fake-ip 接管（容器内 `getent hosts api.githubcopilot.com` 得到 `198.18.0.0/15` 段的地址），添加模型时会报 `SSRF validation failed ... restricted range`。这不是凭证问题：该段是基准测试保留地址，被 SSRF 防护拦下。把主机加入 `SSRF_WHITELIST_EXTRA` 即可，`docker-compose` 默认值需一并保留，例如：
+
+```bash
+SSRF_WHITELIST_EXTRA=searxng,qdrant,milvus,weaviate,doris-fe,doris-be,minio,198.18.0.0/15,api.githubcopilot.com,api.business.githubcopilot.com,api.enterprise.githubcopilot.com
+```
+
+只放行 fake-ip 段（`198.18.0.0/15`）能让所有经代理解析的厂商一次通过；若只需要 Copilot，可去掉该段只留三个主机名。`127.0.0.1`、内网直连 IP 等仍会被拦，白名单只作用于解析到这台的域名。
 
 ### Cohere 重排
 

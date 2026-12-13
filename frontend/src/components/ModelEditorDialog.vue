@@ -257,53 +257,78 @@
           </template>
 
           <!--
-            模型名称：厂商内置目录做候选，同时允许自由输入（filterable + creatable）。
-            选中目录内模型时自动带出上下文窗口 / 输出上限 / 视觉 / 维度（仅填空字段）。
+            模型名称：厂商声明可发现时，候选来自实时 /models（订阅决定可用模型）；
+            否则退回厂商内置目录。两种情况都允许自由输入（filterable + creatable）。
+            选中条目时自动带出上下文窗口 / 输出上限 / 视觉 / 维度 / 协议（仅填空字段）。
           -->
           <div class="form-item">
             <label class="form-label required">{{ $t('model.modelName') }}</label>
-            <!--
-              没有内置目录时用纯输入框：TDesign 的 select 在零选项时会隐藏整个
-              浮层（hideEmptyPopup），连 creatable 的"创建"行也一并藏掉，于是
-              用户能打字、但没有任何方式提交，失焦后输入直接丢失。自定义
-              (OpenAI 兼容接口) 正是这种情况，所以那里根本填不进模型名。
-            -->
-            <t-input
-              v-if="catalogModelOptions.length === 0"
-              v-model="formData.modelName"
-              :placeholder="getModelNamePlaceholder()"
-              :disabled="formData.provider === 'weknoracloud' && wkcCredentialState !== 'configured'"
-              clearable
-              autocomplete="off"
-              spellcheck="false"
-            />
-            <t-select
-              v-else
-              v-model="formData.modelName"
-              filterable
-              creatable
-              clearable
-              :placeholder="getModelNamePlaceholder()"
-              :disabled="formData.provider === 'weknoracloud' && wkcCredentialState !== 'configured'"
-              :popup-props="{ overlayClassName: 'wk-popover catalog-model-select-popup', overlayInnerStyle: matchTriggerWidth }"
-              @create="handleCatalogModelCreate"
-              @change="handleCatalogModelChange"
-            >
-              <t-option v-for="opt in catalogModelOptions" :key="opt.value" :value="opt.value" :label="opt.label"
-                :show-overflow-tooltip="false">
-                <div class="catalog-model-option">
-                  <span class="catalog-model-option__name">{{ opt.label }}</span>
-                  <span v-if="opt.value !== opt.label" class="catalog-model-option__id">{{ opt.value }}</span>
-                  <span class="catalog-model-option__badges">
-                    <span v-if="opt.contextWindow" class="catalog-badge">{{ opt.contextWindow }}</span>
-                    <span v-if="opt.dimension" class="catalog-badge">{{ $t('model.editor.dimensionLabel') }} {{ opt.dimension }}</span>
-                    <span v-if="opt.reasoning" class="catalog-badge catalog-badge--accent">{{ $t('model.editor.catalog.reasoning') }}</span>
-                    <span v-if="opt.vision" class="catalog-badge catalog-badge--accent">{{ $t('model.editor.catalog.vision') }}</span>
-                  </span>
-                </div>
-              </t-option>
-            </t-select>
-            <p v-if="catalogModelOptions.length > 0" class="form-desc">{{ $t('model.editor.catalog.hint') }}</p>
+            <div class="model-select-row">
+              <!--
+                没有候选时用纯输入框：TDesign 的 select 在零选项时会隐藏整个
+                浮层（hideEmptyPopup），连 creatable 的"创建"行也一并藏掉，于是
+                用户能打字、但没有任何方式提交，失焦后输入直接丢失。
+              -->
+              <t-input
+                v-if="modelPickerOptions.length === 0"
+                v-model="formData.modelName"
+                :placeholder="getModelNamePlaceholder()"
+                :disabled="formData.provider === 'weknoracloud' && wkcCredentialState !== 'configured'"
+                clearable
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <t-select
+                v-else
+                v-model="formData.modelName"
+                filterable
+                creatable
+                clearable
+                :placeholder="getModelNamePlaceholder()"
+                :disabled="formData.provider === 'weknoracloud' && wkcCredentialState !== 'configured'"
+                :popup-props="{ overlayClassName: 'wk-popover catalog-model-select-popup', overlayInnerStyle: matchTriggerWidth }"
+                @create="handleCatalogModelCreate"
+                @change="handleCatalogModelChange"
+              >
+                <t-option v-for="opt in modelPickerOptions" :key="opt.value" :value="opt.value" :label="opt.label"
+                  :show-overflow-tooltip="false">
+                  <div class="catalog-model-option">
+                    <span class="catalog-model-option__name">{{ opt.label }}</span>
+                    <span v-if="opt.value !== opt.label" class="catalog-model-option__id">{{ opt.value }}</span>
+                    <span class="catalog-model-option__badges">
+                      <span v-if="opt.contextWindow" class="catalog-badge">{{ opt.contextWindow }}</span>
+                      <span v-if="opt.dimension" class="catalog-badge">{{ $t('model.editor.dimensionLabel') }} {{ opt.dimension }}</span>
+                      <span v-if="opt.reasoning" class="catalog-badge catalog-badge--accent">{{ $t('model.editor.catalog.reasoning') }}</span>
+                      <span v-if="opt.vision" class="catalog-badge catalog-badge--accent">{{ $t('model.editor.catalog.vision') }}</span>
+                    </span>
+                  </div>
+                </t-option>
+              </t-select>
+              <!-- 订阅型厂商：随时重新读取一次，跳过缓存 -->
+              <t-button v-if="supportsDiscovery" variant="text" size="small" :loading="discovering"
+                class="refresh-btn" @click="refreshDiscovered">
+                <t-icon v-if="!discovering" name="refresh" />
+                {{ $t('model.editor.discovery.refresh') }}
+              </t-button>
+            </div>
+            <p v-if="supportsDiscovery && discovering" class="form-desc">
+              {{ $t('model.editor.discovery.loading') }}
+            </p>
+            <p v-else-if="supportsDiscovery && discoverError" class="form-desc form-desc--warn">
+              {{ $t('model.editor.discovery.failed') }}<template v-if="discoverError">: {{ discoverError }}</template>
+              <t-button theme="primary" variant="text" size="small" @click="refreshDiscovered">
+                {{ $t('model.editor.discovery.retry') }}
+              </t-button>
+            </p>
+            <p v-else-if="supportsDiscovery && discoveredModels.length > 0" class="form-desc">
+              {{ $t('model.editor.discovery.hint', { count: discoveredModels.length }) }}<template
+                v-if="discoveredHidden > 0">{{ $t('model.editor.discovery.hintHidden', { count: discoveredHidden }) }}</template>
+            </p>
+            <p v-else-if="supportsDiscovery && discoverUnavailable" class="form-desc">
+              {{ $t('model.editor.discovery.unavailable') }}
+            </p>
+            <p v-else-if="supportsDiscovery" class="form-desc">{{ $t('model.editor.discovery.waitingCredential') }}</p>
+            <p v-else-if="modelPickerOptions.length > 0" class="form-desc">{{ $t('model.editor.catalog.hint') }}</p>
           </div>
 
           <div class="form-item">
@@ -620,10 +645,10 @@ import { ref, watch, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next'
 import {
   checkOllamaModels, checkRemoteModel, testEmbeddingModel, checkRerankModel, checkASRModel, listOllamaModels,
-  downloadOllamaModel, getDownloadProgress, checkOllamaStatus, resolveModelCatalog,
+  downloadOllamaModel, getDownloadProgress, checkOllamaStatus, resolveModelCatalog, discoverProviderModels,
   type OllamaModelInfo, type ModelProviderOption, type ModelProviderExtraField,
   type ModelProviderExtraFieldOption, type ModelCatalogEntry,
-  type ResolvedModelCatalog,
+  type ResolvedModelCatalog, type DiscoveredModel, type DiscoverModelsResult,
 } from '@/api/initialization'
 import {
   getWeKnoraCloudStatus,
@@ -942,6 +967,214 @@ const catalogModelOptions = computed<CatalogModelOption[]>(() => {
 
 const findCatalogEntry = (name: string) => catalogEntries.value.find(m => m.id === name)
 
+// ── 厂商实时模型列表 ────────────────────────────────────────────────
+// 订阅型厂商（GitHub Copilot）能用哪些模型由订阅计划决定，静态目录必然过时。
+// 只要厂商声明了 supportsModelDiscovery，凭证与 Base URL 就绪后由服务端代请求
+// <base>/models，下拉以实时结果为准；目录条目仍作为回退（上游不可达时还能手工添加）。
+const supportsDiscovery = computed(() => selectedProvider.value?.supportsModelDiscovery === true)
+
+const discoveredModels = ref<DiscoveredModel[]>([])
+const discoveredHidden = ref(0)
+const discovering = ref(false)
+const discoverError = ref('')
+// 上游没有 /models（404/405）不是"配置错了"，只是这家厂商不支持列表发现：
+// 用提示语气让用户手填模型名，而不是甩一条 HTTP 错误。
+const discoverUnavailable = ref(false)
+const discoveryCache = new Map<string, DiscoverModelsResult>()
+let discoverTimer: ReturnType<typeof setTimeout> | null = null
+let discoverRevision = 0
+
+/** 表单里 Key-Value 数组 → 提交用的 map，空行丢弃。 */
+const collectCustomHeaders = (): Record<string, string> => {
+  const out: Record<string, string> = {}
+  if (!Array.isArray(formData.value.customHeaders)) return out
+  for (const item of formData.value.customHeaders) {
+    const key = (item?.key ?? '').trim()
+    const value = (item?.value ?? '').trim()
+    if (key && value) out[key] = value
+  }
+  return out
+}
+
+/**
+ * 凭证标识。编辑模式让服务端用已存密钥（只传 model_id）：浏览器既拿不到明文，
+ * 也没必要为了列个模型再输一次 token；新建模式用本次输入的 key。
+ */
+const discoveryCredentialKey = (): string => {
+  if (isEdit.value && props.modelData?.id) return `row:${props.modelData.id}`
+  return `key:${(formData.value.apiKey || '').trim()}`
+}
+
+const discoveryCacheKey = (): string => [
+  formData.value.provider || '',
+  activeModelType.value,
+  (formData.value.baseUrl || '').trim(),
+  discoveryCredentialKey(),
+].join('|')
+
+const resetDiscovery = () => {
+  discoveredModels.value = []
+  discoveredHidden.value = 0
+  discoverError.value = ''
+  discoverUnavailable.value = false
+}
+
+const discoveredOptions = computed<CatalogModelOption[]>(() => discoveredModels.value.map(model => ({
+  value: model.id,
+  label: model.name || model.id,
+  contextWindow: model.context_window ? formatTokenCount(model.context_window) : '',
+  dimension: model.dimension || undefined,
+  reasoning: !!model.reasoning,
+  vision: !!model.vision,
+})))
+
+/** 下拉候选：实时列表优先；为空时退回厂商目录。 */
+const modelPickerOptions = computed<CatalogModelOption[]>(() => {
+  const base = discoveredOptions.value.length > 0 ? discoveredOptions.value : catalogModelOptions.value
+  const options = [...base]
+  const current = (formData.value.modelName || '').trim()
+  if (current && !options.some(opt => opt.value === current)) {
+    options.unshift({ value: current, label: current, contextWindow: '', reasoning: false, vision: false })
+  }
+  return options
+})
+
+/**
+ * 选中实时条目时补全空白字段。上下文窗口与输出上限只填空值（不覆盖手工数字）；
+ * 协议与 compat 只在该行尚未设置时写入 —— 上游声明的 /responses-only 或
+ * reasoning_effort 支持是这份列表最有用的部分，但人工覆盖优先。
+ *
+ * 记住"这是自动写进去的"：换到另一族模型时要把上一族留下的协议覆盖撤掉，
+ * 否则一个只有 /chat/completions 的模型会带着 /responses 去打。
+ */
+const discoveryApiFilled = ref('')
+const discoveryCompatFilled = ref('')
+
+const applyDiscoveredModel = (model: DiscoveredModel) => {
+  if (activeModelType.value === 'chat' || activeModelType.value === 'vllm') {
+    if (!formData.value.contextWindow && model.context_window) {
+      formData.value.contextWindow = model.context_window
+    }
+    if (!formData.value.maxOutputTokens && model.max_output_tokens) {
+      formData.value.maxOutputTokens = model.max_output_tokens
+    }
+    if (activeModelType.value === 'chat' && model.vision && !formData.value.supportsVision) {
+      formData.value.supportsVision = true
+    }
+  }
+  if (activeModelType.value === 'embedding' && !formData.value.dimension && model.dimension) {
+    formData.value.dimension = model.dimension
+  }
+
+  const currentApi = (formData.value.extraConfig?.api || '').trim()
+  const apiIsOurs = !currentApi || currentApi === discoveryApiFilled.value
+  if (model.api) {
+    if (apiIsOurs) {
+      setExtraConfig('api', model.api)
+      discoveryApiFilled.value = model.api
+    }
+  } else if (discoveryApiFilled.value && currentApi === discoveryApiFilled.value) {
+    setExtraConfig('api', '')
+    discoveryApiFilled.value = ''
+  }
+
+  const currentCompat = (formData.value.specCompat || '').trim()
+  const compatIsOurs = !currentCompat || currentCompat === discoveryCompatFilled.value
+  if (model.compat && Object.keys(model.compat).length > 0) {
+    if (compatIsOurs) {
+      const text = JSON.stringify(model.compat, null, 2)
+      formData.value.specCompat = text
+      discoveryCompatFilled.value = text.trim()
+    }
+  } else if (discoveryCompatFilled.value && currentCompat === discoveryCompatFilled.value) {
+    formData.value.specCompat = ''
+    discoveryCompatFilled.value = ''
+  }
+}
+
+const runDiscover = async (force = false) => {
+  const revision = ++discoverRevision
+  const provider = (formData.value.provider || '').trim()
+  const baseUrl = (formData.value.baseUrl || '').trim()
+  const credentialKey = discoveryCredentialKey()
+  const typedKey = credentialKey.startsWith('key:') ? credentialKey.slice(4) : ''
+
+  if (!props.visible || formData.value.source !== 'remote' || !provider || !supportsDiscovery.value || !baseUrl
+    // 新建模式下凭证还没填够就发请求只会换来 401，等能构成有效凭证再拉。
+    || (credentialKey.startsWith('key:') && typedKey.length < 8)) {
+    resetDiscovery()
+    discovering.value = false
+    return
+  }
+
+  const cacheKey = discoveryCacheKey()
+  if (!force) {
+    const cached = discoveryCache.get(cacheKey)
+    if (cached) {
+      discoveredModels.value = cached.models || []
+      discoveredHidden.value = cached.hidden ?? 0
+      discoverError.value = ''
+      discovering.value = false
+      return
+    }
+  } else {
+    discoveryCache.delete(cacheKey)
+  }
+
+  discovering.value = true
+  discoverError.value = ''
+  try {
+    const result = await discoverProviderModels({
+      provider,
+      model_type: activeModelType.value,
+      base_url: baseUrl,
+      ...(typedKey ? { api_key: typedKey } : {}),
+      ...(!typedKey && props.modelData?.id ? { model_id: props.modelData.id } : {}),
+      ...(Object.keys(collectCustomHeaders()).length > 0
+        ? { custom_headers: collectCustomHeaders() }
+        : {}),
+    })
+    if (revision !== discoverRevision) return
+    discoveryCache.set(cacheKey, result)
+    discoveredModels.value = result.models || []
+    discoveredHidden.value = result.hidden ?? 0
+  } catch (error: any) {
+    if (revision !== discoverRevision) return
+    discoveredModels.value = []
+    discoveredHidden.value = 0
+    const detail = typeof error === 'string'
+      ? error
+      : (error?.message || error?.error?.message || error?.error)
+    const text = typeof detail === 'string' ? detail.trim() : ''
+    // 404/405：这家上游压根没有 /models，不是凭证或地址写错。
+    discoverUnavailable.value = /\b(404|405)\b/.test(text)
+    discoverError.value = discoverUnavailable.value ? '' : text
+  } finally {
+    if (revision === discoverRevision) discovering.value = false
+  }
+}
+
+const scheduleDiscover = () => {
+  if (discoverTimer) clearTimeout(discoverTimer)
+  discoverTimer = setTimeout(() => {
+    discoverTimer = null
+    void runDiscover(false)
+  }, 500)
+}
+
+const refreshDiscovered = () => {
+  if (discoverTimer) {
+    clearTimeout(discoverTimer)
+    discoverTimer = null
+  }
+  void runDiscover(true)
+}
+
+// 触发源（注册在 formData 之后，见下方 scheduleResolve 附近）：可见性 / 来源 /
+// 厂商 / 地址 / 凭证 / 模型类型。凭证与地址都是输入框，500ms 防抖保证不会每敲
+// 一个字符就打一次上游。
+
+
 /**
  * Where to read about what is configured right now.
  *
@@ -1031,6 +1264,12 @@ const handleCatalogModelCreate = (value: string | number | boolean | bigint) => 
 const handleCatalogModelChange = (value: unknown) => {
   const name = typeof value === 'string' ? value.trim() : ''
   if (!name) return
+  // 实时列表优先：它带着上游声明的协议与 token 上限，比目录快照更准。
+  const discovered = discoveredModels.value.find(model => model.id === name)
+  if (discovered) {
+    applyDiscoveredModel(discovered)
+    return
+  }
   const entry = findCatalogEntry(name)
   if (entry) applyCatalogEntry(entry)
 }
@@ -1388,6 +1627,19 @@ watch(
   () => {
     if (!props.visible) return
     scheduleResolve()
+  },
+)
+
+// 实时模型列表的触发源：可见性 / 来源 / 厂商 / 地址 / 凭证 / 模型类型。
+// 凭证与地址是输入框，500ms 防抖保证不会每敲一个字符就打一次上游。
+watch(
+  () => [
+    props.visible, formData.value.source, formData.value.provider,
+    formData.value.baseUrl, formData.value.apiKey, activeModelType.value,
+  ],
+  () => {
+    if (!props.visible) return
+    scheduleDiscover()
   },
 )
 
@@ -2194,6 +2446,11 @@ onUnmounted(() => {
     resolveTimer = null
   }
   resolveRevision++
+  if (discoverTimer) {
+    clearTimeout(discoverTimer)
+    discoverTimer = null
+  }
+  discoverRevision++
   if (downloadInterval) {
     clearInterval(downloadInterval)
   }

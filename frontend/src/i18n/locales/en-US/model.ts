@@ -203,6 +203,17 @@ export default {
         vision: 'Vision',
         hint: 'Pick a model from the vendor catalog or type a custom model name.'
       },
+      discovery: {
+        hint: 'These {count} models come from the subscription behind this credential, read live from the vendor.',
+        hintHidden: ' {count} more are unavailable on this account and are hidden.',
+        refresh: 'Refresh',
+        loading: 'Reading the models this credential can use…',
+        waitingCredential: 'Fill in the Base URL and credential to load the models they can use.',
+        empty: 'This credential lists no models. Check the subscription state or the Base URL.',
+        failed: 'Could not read the model list',
+        retry: 'Retry',
+        unavailable: 'The vendor returned no model list; type a model name instead.'
+      },
       resolved: {
         title: 'How this model is called',
         empty: 'Fill in the vendor and model name to see how this model will be called',

@@ -371,6 +371,17 @@ export default {
         vision: '视觉',
         hint: '可从厂商内置目录选择，也可直接输入自定义模型名。'
       },
+      discovery: {
+        hint: '以上 {count} 个模型来自当前凭证对应的订阅，实时从厂商读取。',
+        hintHidden: '；另有 {count} 个模型当前账号不可用，已隐藏。',
+        refresh: '重新获取',
+        loading: '正在读取订阅可用模型…',
+        waitingCredential: '填写 Base URL 与凭证后，会自动读取该凭证可用的模型。',
+        empty: '该凭证下没有可用的模型，请核对订阅状态或 Base URL。',
+        failed: '读取模型列表失败',
+        retry: '重试',
+        unavailable: '上游未返回模型列表，可手动输入模型名。'
+      },
       resolved: {
         title: '实际调用方式',
         empty: '填写厂商与模型名后，这里会显示这个模型将被怎样调用',
