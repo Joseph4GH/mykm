@@ -225,7 +225,16 @@ type HTTPError struct {
 }
 
 func (e *HTTPError) Error() string {
-	return fmt.Sprintf("API request failed with status %d: %s", e.StatusCode, e.Body)
+	msg := fmt.Sprintf("API request failed with status %d: %s", e.StatusCode, e.Body)
+	// Subscription facades (GitHub Copilot, and gateways that copy its error
+	// shape) answer 400 model_not_supported when the credential is fine but the
+	// plan/seat does not include that model. The raw body reads like a protocol
+	// or naming problem, so say what actually has to change.
+	if strings.Contains(e.Body, "model_not_supported") {
+		msg += " (the credential was accepted, but this model is not included in" +
+			" the subscription or key — pick another model or enable it in the vendor console)"
+	}
+	return msg
 }
 
 // RetryAfter is how long the vendor asked the caller to wait before trying

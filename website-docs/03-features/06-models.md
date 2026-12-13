@@ -335,6 +335,8 @@ Copilot 按坐席（seat）的请求额度计费，而不是按 token 计价，�
 
 Copilot 不提供静态模型目录：一个坐席能用到哪些模型由订阅计划决定，写死一份快照只会变成"选得到、调不通"。因此编辑器对该厂商走实时列表，列表里只保留上游标记为可用的条目（`policy.state=disabled` 的会被隐藏，数量在列表下方注明）；订阅未包含的模型由上游返回 `model_not_supported`，此时换模型或升级计划，而不是改协议。
 
+注意 `GET /models` 列的是「这台主机认识的模型」，不等于「这个坐席能调用」：2026-12-13 实测一个个体坐席，`/models` 返回 49 条，其中 `gpt-4o`、`gpt-4o-mini`、`gpt-4.1`、`gpt-5.4-nano` 调用成功，而 `gpt-5.6-luna`、`gpt-6-luna`、Claude / Gemini / Kimi 系与 `o3` 都返回 `400 model_not_supported`（切到 `/responses` 同样失败）。同一路由下 Business / Enterprise 专用主机对该 token 返回 401，说明它们不是同一坐席。遇到这个错误先换一个已在客户端里验证可用的模型；确实需要该模型，则升级计划或在组织设置里开放对应模型，改协议没有用。
+
 协议按上游的 `supported_endpoints` 自动落到行上：只有 `/responses` 的家族（`gpt-6*`、`gpt-5.6*`、`gpt-5.4-nano` 等）会把该行的 `extra_config.api` 写成 `openai-responses`，其余留空走厂商默认的 Chat Completions；上游声明了 `reasoning_effort` 的模型同时把 `thinking_format: openai` 写进该行 `spec.compat`，否则保持厂商默认的「不传思考参数」。这些值只在字段为空时写入，人工填过的不会被覆盖。
 
 若出网经代理的 fake-ip 接管（容器内 `getent hosts api.githubcopilot.com` 得到 `198.18.0.0/15` 段的地址），添加模型时会报 `SSRF validation failed ... restricted range`。这不是凭证问题：该段是基准测试保留地址，被 SSRF 防护拦下。把主机加入 `SSRF_WHITELIST_EXTRA` 即可，`docker-compose` 默认值需一并保留，例如：
