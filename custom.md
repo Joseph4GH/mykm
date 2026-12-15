@@ -18,6 +18,19 @@
 - 关键 .env 覆盖项：（如注册模式、SYSTEM_AES_KEY、模型厂商 API）
 - 是否启用可选 Profile：neo4j / minio / langfuse / searxng 等
 
+## Honeywell（Atlassian）集成
+- 入口：设置 → 企业集成 → Honeywell 集成（`?section=honeywell`，Admin+ 可见）。
+- 连接方式：填写 Atlassian 站点地址（默认 `https://honeywell.atlassian.net`）+ 个人访问令牌（PAT）。Cloud 站点按「邮箱 + API Token」Basic 认证，只填 PAT 时按 Bearer 令牌认证（Data Center / 带作用域令牌）。
+- 抓取能力：
+  - Confluence：选择空间或具体页面，页面正文转 Markdown 进入知识库（复用既有 Confluence 连接器，Cloud 模式）。
+  - Jira 需求：抓取指定项目（Space/Project）的 Epic、Story 等需求事项。
+  - Jira 缺陷：抓取指定项目的 Defect、Bug 等缺陷事项。
+- 新增后端连接器 `internal/datasource/connector/jira`（类型 `jira`）：项目列举、JQL 分页检索（Cloud 用 `/search/jql` 令牌分页，Data Center 回退 `/search` 的 startAt 分页）、ADF → Markdown 渲染（段落/标题/列表/代码块/表格/面板/任务列表/内联标记）、评论可选抓取、增量同步游标（按项目记录更新时间）。
+- 生成文档：每一项 Jira 事项输出为 `<KEY> <概要>.md`，包含事项信息表、描述、环境、关联事项、可选评论；metadata 写入 `channel=jira`、项目、类型、状态、`issue_kind`（requirement/defect）等，便于知识库按来源筛选。
+- 抓取参数：数据源「内容类型」（需求/缺陷/全部）、附加 JQL 过滤、是否抓取评论；默认需求类型 Epic/Story/Requirement，缺陷类型 Defect/Bug。
+- 同步进度：非流式连接器（Jira 等）在拉取完成后把总数写入同步日志，并在写入阶段每 2 秒回写 新增/更新/失败 计数；设置页每 2.5 秒轮询一次，展示「已处理 x/N · 用时」，结束后自动停止。
+- 已知坑位与修正：① 关闭「编辑」抽屉时父组件先清空 dataSource，子组件会把已保存的同步源当成草稿删除（已改为按打开时的会话模式判断，并加保存标记兜底）；② 附加 JQL 里重复写 `project = …` 会与所选项目取交集导致 0 条（已在前端拦截并提示，项目列表也增加了 Key/名称过滤）。
+
 ## 我改过的文件
 | 文件/目录 | 改了什么 | 日期 |
 |-----------|----------|------|
@@ -38,6 +51,13 @@
 | frontend/src/views/settings/TenantMembers.vue | 移除「了解 RBAC」外链与未使用的 docsUrl 引入 | 2026-11-22 |
 | frontend/src/assets/img/*-green.svg、screenshot-1..4.svg、SpaceAvatar.vue 等 | 品牌绿图标/插画改为品牌红；插画内嵌的 WeKnora 文案改为 RDKM | 2026-11-22 |
 | README/README_CN/JA/KO、website-docs/**、docs/**、mcp-server/**、helm/**、Formula/**、packages/**、.github/**、frontend/**、cmd/** 等 | 仓库地址引用由 `https://github.com/Tencent/WeKnora.git` 改为 `https://github.com/Joseph4GH/mykm.git`（含 API/badge/raw/issue 链接与 `cd mykm` 克隆后目录名）；Go module 路径 `github.com/Tencent/WeKnora` 保持不变，避免大范围导入重写 | 2026-11-23 |
+| internal/datasource/connector/jira/** | 新增 Jira 连接器（Cloud/Data Center），支持项目、需求（Epic/Story）与缺陷（Defect）同步为 Markdown | 2026-12-08 |
+| internal/types/datasource.go、internal/datasource/connector.go、internal/container/container.go | 注册 `jira` 连接器类型、元数据与容器初始化 | 2026-12-08 |
+| internal/types/knowledge.go | 新增 `ChannelJira = "jira"` 来源渠道 | 2026-12-08 |
+| frontend/src/views/settings/HoneywellSettings.vue、Settings.vue、config/settingsAccess.ts | 设置页新增「企业集成 → Honeywell 集成」：站点地址 + PAT、Confluence/Jira 连接测试、抓取入口、同步源列表 | 2026-12-08 |
+| frontend/src/views/knowledge/settings/DataSourceEditorDialog.vue | 数据源向导支持 Jira：凭据字段、内容类型（需求/缺陷/全部）、附加 JQL、评论开关、项目选择，并支持从设置页带预设打开 | 2026-12-08 |
+| frontend/src/views/knowledge/{KnowledgeBase.vue,components/DocumentListView.vue} | 知识库来源筛选与文档来源标签支持 Jira | 2026-12-08 |
+| frontend/src/i18n/locales/** | 新增 `honeywell`、`datasource.jira.*`、`datasource.connector.jira`、`settings.navGroups.enterprise`、`knowledgeBase.channelJira` 六语言文案 | 2026-12-08 |
 
 ## 我故意删除或关闭的能力
 | 路径 / 功能 | 原因 |

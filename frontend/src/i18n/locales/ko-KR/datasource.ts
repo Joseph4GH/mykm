@@ -776,7 +776,8 @@ export default {
       wikiSpace: '위키 공간',
       docCategory: '문서 태그',
       book: 'Yuque 지식베이스',
-      library: 'Seafile 라이브러리'
+      library: 'Seafile 라이브러리',
+      project: 'Jira 프로젝트'
     },
     resourceUnavailable: '삭제됨 또는 사용 불가',
     scheduleHuman: {
@@ -800,6 +801,13 @@ export default {
       confluencePatHint: '선택 사항입니다. 입력하면 Bearer 인증을 사용하며 사용자 이름과 비밀번호가 필요하지 않습니다.',
       confluencePassword: 'Server/DC 비밀번호',
       confluenceApiToken: 'Cloud API 토큰',
+      jiraBaseUrl: 'Jira 사이트 주소',
+      jiraUsername: '로그인 이메일(Cloud 필수)',
+      jiraUsernameHint: 'Cloud 사이트는 "이메일 + API 토큰"으로 인증합니다. Data Center PAT를 사용하면 비워 둘 수 있습니다.',
+      jiraPat: 'PAT(Bearer 토큰)',
+      jiraPatHint: 'Data Center 또는 범위 지정 토큰에 사용하며 Bearer 방식으로 인증합니다.',
+      jiraApiToken: 'Cloud API 토큰',
+      jiraApiTokenHint: 'Atlassian Cloud 사이트에서 위의 로그인 이메일과 함께 사용합니다.',
       clientId: 'Client ID',
       clientSecret: 'Client Secret',
       operatorId: '운영자 Union ID',
@@ -816,6 +824,30 @@ export default {
     confluence: {
       cloudFolderLimitation: 'Confluence Cloud는 아직 스페이스 최상위 폴더 등 컨테이너 아래의 페이지를 여기에 나열할 수 없습니다. 스페이스 전체를 선택하면 함께 동기화됩니다.'
     },
+    jira: {
+      contentTitle: '가져올 콘텐츠',
+      projectFilterPlaceholder: '프로젝트 Key 또는 이름으로 필터',
+      projectFilterCount: '{shown}/{total}개 프로젝트',
+      extraJqlProjectWarning: '추가 JQL에 project = … 를 쓰지 마세요. 프로젝트는 이전 단계에서 이미 선택되었고 두 조건이 교집합이 되어 보통 아무것도 일치하지 않습니다.',
+      contentKindLabel: '콘텐츠 유형',
+      contentKind: {
+        requirement: '요구사항(Epic / Story)',
+        defect: '결함(Defect / Bug)',
+        all: '모든 이슈',
+      },
+      contentKindHint: {
+        requirement: 'Epic, Story 유형의 Jira 이슈만 동기화합니다.',
+        defect: 'Defect, Bug 유형의 Jira 이슈만 동기화합니다.',
+        all: '기본 요구사항 및 결함 유형에 해당하는 이슈를 모두 동기화합니다.',
+      },
+      extraJqlLabel: '추가 JQL 필터(선택)',
+      extraJqlPlaceholder: '예: labels = "knowledge-base"',
+      extraJqlHint: '프로젝트와 이슈 유형 조건 뒤에 추가되어 특정 라벨, 구성 요소, 상태만 동기화할 수 있습니다.',
+      includeCommentsLabel: '댓글도 가져오기',
+      includeCommentsHint: '각 이슈의 댓글을 문서에 포함하므로 동기화 시간과 API 호출이 늘어납니다.',
+      tokenRequired: 'PAT 또는 Cloud API 토큰을 입력하세요',
+      projectRequired: 'Jira 프로젝트를 하나 이상 선택하세요',
+    },
     connectorDesc: {
       feishu: '페이슈 위키에서 문서, 스프레드시트, 파일 동기화',
       lark: 'Lark 위키에서 문서, 스프레드시트, 파일 동기화',
@@ -829,7 +861,8 @@ export default {
       rss: 'RSS / Atom 피드에서 글 동기화',
       gitlab: 'GitLab 프로젝트의 파일 동기화',
       nextcloud: 'WebDAV로 Nextcloud 폴더와 파일 동기화',
-      seafile: 'Seafile 라이브러리의 폴더와 파일 동기화'
+      seafile: 'Seafile 라이브러리의 폴더와 파일 동기화',
+      jira: 'Jira 프로젝트의 요구사항(Epic / Story)과 결함(Defect)을 Markdown으로 동기화'
     },
     connector: {
       feishu: '페이슈 (Feishu)',
@@ -844,7 +877,8 @@ export default {
       rss: 'RSS / Atom 피드',
       gitlab: 'GitLab',
       nextcloud: 'Nextcloud',
-      seafile: 'Seafile'
+      seafile: 'Seafile',
+      jira: 'Jira'
     },
     logDetail: {
       startTime: '시작 시간',

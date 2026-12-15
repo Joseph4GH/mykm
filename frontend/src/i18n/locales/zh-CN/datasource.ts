@@ -776,7 +776,8 @@ export default {
       wikiSpace: '知识库空间',
       docCategory: '文档标签',
       book: '语雀知识库',
-      library: 'Seafile 资料库'
+      library: 'Seafile 资料库',
+      project: 'Jira 项目'
     },
     resourceUnavailable: '已删除或不可用',
     scheduleHuman: {
@@ -800,6 +801,13 @@ export default {
       confluencePatHint: '选填。填写后使用 Bearer 认证，无需用户名和密码。',
       confluencePassword: 'Server/DC 密码',
       confluenceApiToken: 'Cloud API 令牌',
+      jiraBaseUrl: 'Jira 站点地址',
+      jiraUsername: '登录邮箱（Cloud 必填）',
+      jiraUsernameHint: 'Cloud 站点使用「邮箱 + API Token」认证；使用 Data Center PAT 时可留空。',
+      jiraPat: 'PAT（Bearer 令牌）',
+      jiraPatHint: 'Data Center / 带作用域令牌填写此项，请求使用 Bearer 认证。',
+      jiraApiToken: 'Cloud API Token',
+      jiraApiTokenHint: 'Atlassian Cloud 站点填写此项，配合上面的登录邮箱使用。',
       clientId: 'Client ID',
       clientSecret: 'Client Secret',
       operatorId: '操作人 Union ID',
@@ -816,6 +824,30 @@ export default {
     confluence: {
       cloudFolderLimitation: 'Confluence Cloud 暂不支持在此列出空间顶层文件夹等容器下的页面；选择整个空间仍会同步它们。'
     },
+    jira: {
+      contentTitle: '抓取内容',
+      projectFilterPlaceholder: '按项目 Key 或名称过滤',
+      projectFilterCount: '{shown}/{total} 个项目',
+      extraJqlProjectWarning: '附加 JQL 里不要写 project = …：项目已在上一步勾选，两处条件会取交集，通常匹配不到任何事项。',
+      contentKindLabel: '内容类型',
+      contentKind: {
+        requirement: '需求（Epic / Story）',
+        defect: '缺陷（Defect / Bug）',
+        all: '全部事项',
+      },
+      contentKindHint: {
+        requirement: '只同步 Epic、Story 类型的 Jira 事项。',
+        defect: '只同步 Defect、Bug 类型的 Jira 事项。',
+        all: '按默认需求与缺陷类型同步项目中的相关事项。',
+      },
+      extraJqlLabel: '附加 JQL 过滤（可选）',
+      extraJqlPlaceholder: '例如 labels = "knowledge-base"',
+      extraJqlHint: '会在项目与事项类型条件之后追加，用于只同步特定标签、组件或状态的事项。',
+      includeCommentsLabel: '同时抓取评论',
+      includeCommentsHint: '开启后每个事项的评论会一并写入文档，会增加同步时间与调用量。',
+      tokenRequired: '请填写 PAT 或 Cloud API Token',
+      projectRequired: '请至少选择一个 Jira 项目',
+    },
     connectorDesc: {
       feishu: '同步飞书知识库中的文档、表格、文件',
       lark: '同步 Lark 知识库中的文档、表格、文件（飞书国际版）',
@@ -829,7 +861,8 @@ export default {
       rss: '同步 RSS / Atom 订阅源中的文章',
       gitlab: '同步 GitLab 项目中的文件',
       nextcloud: '通过 WebDAV 同步 Nextcloud 中的目录与文件',
-      seafile: '同步 Seafile 资料库中的目录与文件'
+      seafile: '同步 Seafile 资料库中的目录与文件',
+      jira: '将 Jira 项目中的需求（Epic / Story）与缺陷（Defect）同步为 Markdown'
     },
     connector: {
       feishu: '飞书',
@@ -844,7 +877,8 @@ export default {
       rss: 'RSS / Atom 订阅',
       gitlab: 'GitLab',
       nextcloud: 'Nextcloud',
-      seafile: 'Seafile'
+      seafile: 'Seafile',
+      jira: 'Jira'
     },
     logDetail: {
       startTime: '开始时间',

@@ -487,7 +487,32 @@ export default {
       ima: 'Tencent IMA',
       gitlab: 'GitLab',
       nextcloud: 'Nextcloud',
-      seafile: 'Seafile'
+      seafile: 'Seafile',
+      jira: 'Jira'
+    },
+    jira: {
+      contentTitle: '取り込む内容',
+      projectFilterPlaceholder: 'プロジェクト Key または名前で絞り込み',
+      projectFilterCount: '{shown}/{total} プロジェクト',
+      extraJqlProjectWarning: '追加 JQL に project = … を書かないでください。プロジェクトは前の手順で選択済みで、両条件が積になるため通常は何も一致しません。',
+      contentKindLabel: 'コンテンツ種別',
+      contentKind: {
+        requirement: '要件（Epic / Story）',
+        defect: '欠陥（Defect / Bug）',
+        all: 'すべての課題',
+      },
+      contentKindHint: {
+        requirement: 'Epic / Story タイプの Jira 課題のみを同期します。',
+        defect: 'Defect / Bug タイプの Jira 課題のみを同期します。',
+        all: '既定の要件・欠陥タイプに該当する課題をすべて同期します。',
+      },
+      extraJqlLabel: '追加 JQL フィルタ（任意）',
+      extraJqlPlaceholder: '例：labels = "knowledge-base"',
+      extraJqlHint: 'プロジェクトと課題タイプの条件の後に追加され、特定のラベル・コンポーネント・ステータスに限定できます。',
+      includeCommentsLabel: 'コメントも取り込む',
+      includeCommentsHint: '各課題のコメントもドキュメントに含めるため、同期時間と API 呼び出しが増えます。',
+      tokenRequired: 'PAT または Cloud API トークンを入力してください',
+      projectRequired: 'Jira プロジェクトを 1 つ以上選択してください',
     },
     connectorDesc: {
       feishu: 'Feishu Wikiからドキュメント、スプレッドシート、ファイルを同期します',
@@ -502,7 +527,8 @@ export default {
       ima: 'Tencent IMAのナレッジベースからドキュメント、ノート、ファイルを同期します（AIセッションと動画の解析は非対応）',
       gitlab: 'GitLabプロジェクトからファイルを同期します',
       nextcloud: 'WebDAV 経由で Nextcloud のフォルダーとファイルを同期',
-      seafile: 'Seafileライブラリのフォルダとファイルを同期します'
+      seafile: 'Seafileライブラリのフォルダとファイルを同期します',
+      jira: 'Jira プロジェクトの要件（Epic / Story）と欠陥（Defect）を Markdown として同期'
     },
     drive: {
       folderTokenLabel: 'Driveフォルダトークン',
@@ -535,6 +561,13 @@ export default {
       confluencePatHint: '任意。指定すると Bearer 認証を使用し、ユーザー名とパスワードは不要です。',
       confluencePassword: 'Server/DC パスワード',
       confluenceApiToken: 'Cloud API トークン',
+      jiraBaseUrl: 'Jira サイト URL',
+      jiraUsername: 'ログインメール（Cloud では必須）',
+      jiraUsernameHint: 'Cloud サイトは「メール + API トークン」で認証します。Data Center の PAT を使う場合は空欄にできます。',
+      jiraPat: 'PAT（Bearer トークン）',
+      jiraPatHint: 'Data Center やスコープ付きトークンで使用します。Bearer 方式で認証します。',
+      jiraApiToken: 'Cloud API トークン',
+      jiraApiTokenHint: 'Atlassian Cloud サイトで使用します。上記のログインメールと組み合わせてください。',
       imaClientId: 'IMA ClientID',
       imaApiKey: 'IMA APIKey',
       baseUrl: 'ベースURL（任意）',
@@ -633,7 +666,8 @@ export default {
       wikiSpace: 'Wikiスペース',
       docCategory: 'ドキュメントタグ',
       book: 'Yuqueナレッジベース',
-      library: 'Seafileライブラリ'
+      library: 'Seafileライブラリ',
+      project: 'Jira プロジェクト'
     },
     resourceUnavailable: '削除済みまたは利用不可',
     neverSynced: '未同期',

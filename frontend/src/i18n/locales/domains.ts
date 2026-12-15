@@ -109,6 +109,7 @@ export const DOMAIN_BY_NAMESPACE: Readonly<Record<string, LocaleDomain>> = {
 
   // workspace & engine settings panels
   settings: 'settings',
+  honeywell: 'settings',
   conversationSettings: 'settings',
   webSearchSettings: 'settings',
   vectorStoreSettings: 'settings',

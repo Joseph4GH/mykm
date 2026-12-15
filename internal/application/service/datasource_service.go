@@ -811,6 +811,11 @@ func (s *DataSourceService) ProcessSync(ctx context.Context, task *asynq.Task) e
 	result := &types.SyncResult{
 		Total: len(items),
 	}
+	// Fetching is done, so the run's size is known: publish it right away.
+	// Non-streaming connectors (fetch-then-ingest, e.g. Jira) otherwise leave
+	// the log at 0/0 for the entire ingest phase and the UI cannot show
+	// progress at all.
+	s.publishSyncProgress(ctx, syncLog, result)
 
 	// Set tenant context so KnowledgeService can resolve tenant info correctly
 	ctx = context.WithValue(ctx, types.TenantIDContextKey, ds.TenantID)
@@ -836,6 +841,7 @@ func (s *DataSourceService) ProcessSync(ctx context.Context, task *asynq.Task) e
 
 	var ingestErr error
 	nonBlockingFailures := 0
+	lastProgressAt := time.Now()
 	for _, item := range items {
 		item := item
 		nonBlocking, err := s.applyFetchedItem(withKBActivitySuppressed(ctx), ds, &item, autoTagIDs, result)
@@ -843,6 +849,12 @@ func (s *DataSourceService) ProcessSync(ctx context.Context, task *asynq.Task) e
 			nonBlockingFailures++
 		} else if err != nil && ingestErr == nil {
 			ingestErr = err
+		}
+		// Mirror mid-flight counts onto the sync log so the data source list can
+		// show "processed x/N" while a large project is still being written.
+		if time.Since(lastProgressAt) >= syncProgressPublishInterval {
+			s.publishSyncProgress(ctx, syncLog, result)
+			lastProgressAt = time.Now()
 		}
 	}
 
@@ -900,6 +912,35 @@ func (s *DataSourceService) ProcessSync(ctx context.Context, task *asynq.Task) e
 		payload.DataSourceID, syncLog.ItemsCreated, syncLog.ItemsUpdated, syncLog.ItemsDeleted)
 
 	return nil
+}
+
+// syncProgressPublishInterval bounds how often a running sync writes interim
+// counters to its log row. Long enough to keep DB write amplification low on
+// large imports, short enough for a responsive progress indicator.
+const syncProgressPublishInterval = 2 * time.Second
+
+// publishSyncProgress mirrors in-flight ingestion counters onto the running
+// sync log. The terminal state (status, finished_at, result payload) is still
+// written by updateSyncRunResult; this only keeps the row informative while the
+// job runs. Failures are non-fatal: a lost progress tick must not fail a sync.
+func (s *DataSourceService) publishSyncProgress(
+	ctx context.Context, syncLog *types.SyncLog, result *types.SyncResult,
+) {
+	if syncLog == nil || result == nil || syncLog.ID == "" {
+		return
+	}
+	syncLog.Status = types.SyncLogStatusRunning
+	syncLog.FinishedAt = nil
+	syncLog.ItemsTotal = result.Total
+	syncLog.ItemsCreated = result.Created
+	syncLog.ItemsUpdated = result.Updated
+	syncLog.ItemsDeleted = result.Deleted
+	syncLog.ItemsSkipped = result.Skipped
+	syncLog.ItemsFailed = result.Failed
+	if err := s.syncLogRepo.UpdateResult(ctx, syncLog); err != nil {
+		logger.Warnf(ctx, "failed to publish sync progress: ds=%s syncLog=%s err=%v",
+			syncLog.DataSourceID, syncLog.ID, err)
+	}
 }
 
 // resolveAutoTagIDs finds or creates the per-data-source tag applied to every

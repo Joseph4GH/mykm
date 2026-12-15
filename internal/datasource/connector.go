@@ -359,6 +359,14 @@ var ConnectorMetadataRegistry = map[string]ConnectorMetadata{
 		AuthType:     "password",
 		Capabilities: []string{"incremental", "hierarchical", "deletion_sync"},
 	},
+	types.ConnectorTypeJira: {
+		Type:         types.ConnectorTypeJira,
+		Name:         "Jira (Atlassian)",
+		Description:  "Sync requirements (Epic/Story) and defects from Jira projects",
+		Priority:     2,
+		AuthType:     "token",
+		Capabilities: []string{"incremental"},
+	},
 }
 
 // ListAvailableConnectors returns all available connector metadata
