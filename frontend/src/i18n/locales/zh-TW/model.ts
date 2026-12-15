@@ -371,6 +371,17 @@ export default {
         vision: '視覺',
         hint: '可從廠商內建目錄選擇，也可直接輸入自定義模型名。'
       },
+      discovery: {
+        hint: '以上 {count} 個模型來自目前憑證對應的訂閱，即時從廠商讀取。',
+        hintHidden: '；另有 {count} 個模型目前帳號不可用，已隱藏。',
+        refresh: '重新取得',
+        loading: '正在讀取訂閱可用模型…',
+        waitingCredential: '填寫 Base URL 與憑證後，會自動讀取該憑證可用的模型。',
+        empty: '該憑證下沒有可用的模型，請確認訂閱狀態或 Base URL。',
+        failed: '讀取模型清單失敗',
+        retry: '重試',
+        unavailable: '上游未回傳模型清單，可手動輸入模型名。'
+      },
       resolved: {
         title: '實際呼叫方式',
         empty: '填寫廠商與模型名後，這裡會顯示這個模型將被怎樣呼叫',

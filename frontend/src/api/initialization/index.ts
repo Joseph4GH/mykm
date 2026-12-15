@@ -666,6 +666,9 @@ export interface ModelProviderOption {
     credentialLabels?: ModelProviderCredentialLabel[];
     models?: ModelCatalogEntry[];
     thinking?: ModelProviderThinking;
+    // 厂商是否提供 GET /models。为 true 时编辑器用实时列表填模型下拉，
+    // 而不是（或先于）下面的目录快照 —— 订阅型厂商的可用模型由计划决定。
+    supportsModelDiscovery?: boolean;
     order?: number;
 }
 
@@ -733,6 +736,61 @@ export function resolveModelCatalog(params: ResolveModelCatalogParams): Promise<
                     resolve(response.data as ResolvedModelCatalog);
                 } else {
                     reject(new Error(response?.message || 'resolve failed'));
+                }
+            })
+            .catch((error: any) => {
+                reject(error?.error || error);
+            });
+    });
+}
+
+// 厂商实时可用模型列表（由服务端用凭证请求上游 GET /models 得到）。
+// 订阅型厂商（GitHub Copilot）的模型集合随计划变化，因此以下拉实时结果为准。
+export interface DiscoveredModel {
+    id: string;
+    name?: string;
+    type: string;
+    context_window?: number;
+    max_output_tokens?: number;
+    dimension?: number;
+    vision?: boolean;
+    reasoning?: boolean;
+    thinking_levels?: string[];
+    // 该条目必须使用的协议；空表示沿用厂商默认（Chat Completions）。
+    api?: string;
+    // 建议写入行级 spec.compat 的协议覆盖（由上游能力推导）。
+    compat?: Record<string, unknown>;
+    vendor?: string;
+    preview?: boolean;
+}
+
+export interface DiscoverModelsParams {
+    provider: string;
+    model_type: string;
+    base_url?: string;
+    // 新建时直接传本次输入的凭证；编辑时改传 model_id，由服务端取已存凭证，
+    // 浏览器不需要（也拿不到）已保存的密钥。
+    api_key?: string;
+    model_id?: string;
+    custom_headers?: Record<string, string>;
+}
+
+export interface DiscoverModelsResult {
+    provider: string;
+    base_url: string;
+    models: DiscoveredModel[];
+    // 上游列出但当前账号不可用的条目数（如 Copilot policy.state=disabled）。
+    hidden?: number;
+}
+
+export function discoverProviderModels(params: DiscoverModelsParams): Promise<DiscoverModelsResult> {
+    return new Promise((resolve, reject) => {
+        post(`/api/v1/models/catalog/discover`, params)
+            .then((response: any) => {
+                if (response?.success && response?.data) {
+                    resolve(response.data as DiscoverModelsResult);
+                } else {
+                    reject(new Error(response?.message || 'discover failed'));
                 }
             })
             .catch((error: any) => {

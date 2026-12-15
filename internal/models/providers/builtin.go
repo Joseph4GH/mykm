@@ -12,6 +12,7 @@ func Builtins() []*Definition {
 		newDeepseekProvider(),
 		newGeminiProvider(),
 		newGenericProvider(),
+		newGithubCopilotProvider(),
 		newGpustackProvider(),
 		newHuggingFaceTEIProvider(),
 		newHunyuanProvider(),

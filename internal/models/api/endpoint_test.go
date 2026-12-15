@@ -87,3 +87,21 @@ func TestRetryAfterOnNilError(t *testing.T) {
 	require.Zero(t, e.RetryAfter())
 	require.Zero(t, (&HTTPError{StatusCode: 503}).RetryAfter())
 }
+
+func TestHTTPErrorMessageNamesModelEntitlement(t *testing.T) {
+	// Reproduced against api.githubcopilot.com with a valid seat token: the
+	// model is listed by GET /models but the plan does not include it, and the
+	// call answers this 400. The plain body reads like a protocol problem.
+	e := &HTTPError{
+		StatusCode: 400,
+		Body:       `{"error":{"message":"The requested model is not supported.","code":"model_not_supported","param":"model"}}`,
+	}
+	got := e.Error()
+	require.Contains(t, got, "API request failed with status 400")
+	require.Contains(t, got, "model_not_supported")
+	require.Contains(t, got, "subscription or key")
+
+	// Unrelated failures keep their body untouched.
+	plain := (&HTTPError{StatusCode: 401, Body: `{"message":"invalid api key"}`}).Error()
+	require.NotContains(t, plain, "subscription or key")
+}

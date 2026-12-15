@@ -43,7 +43,11 @@ type ModelProviderDTO struct {
 	CredentialLabels []providers.CredentialLabel `json:"credentialLabels,omitempty"`
 	Models           []ModelCatalogEntryDTO      `json:"models,omitempty" extensions:"x-agent,x-agent-detail"`
 	Thinking         ProviderThinkingDTO         `json:"thinking"`
-	Order            int                         `json:"order"`
+	// SupportsModelDiscovery tells the editor to fill its model picker from
+	// the vendor's live GET /models answer (POST /models/catalog/discover)
+	// instead of — or before — the catalog snapshot above.
+	SupportsModelDiscovery bool `json:"supportsModelDiscovery,omitempty"`
+	Order                  int  `json:"order"`
 }
 
 // ProviderThinkingDTO summarizes how the vendor encodes thinking so the UI
@@ -127,6 +131,8 @@ func providerDTO(v *modelruntime.Provider, modelType types.ModelType, includeMod
 		// locale and the model type, so a new vendor needs no UI change.
 		CredentialLabels: v.CredentialLabels,
 		Order:            v.Order,
+		// Drives the live model picker in the editor.
+		SupportsModelDiscovery: v.DiscoverModels,
 	}
 	// Vendor-level thinking summary: resolve an unknown model so only the
 	// vendor defaults contribute.
