@@ -137,7 +137,13 @@ export default {
       renamePlaceholder: 'フォルダ名',
       renameSuccess: 'フォルダ名を変更しました',
       renameFailed: 'フォルダ名を変更できませんでした',
-      renameInvalid: 'フォルダを自身の配下に移動することはできません'
+      renameInvalid: 'フォルダを自身の配下に移動することはできません',
+      newFolder: '新しいフォルダ',
+      newSubfolder: 'サブフォルダを作成',
+      newFolderPlaceholder: 'フォルダ名を入力',
+      createFolderSuccess: 'フォルダを作成しました',
+      createFolderFailed: 'フォルダの作成に失敗しました',
+      folderExists: 'そのフォルダはすでに存在します'
     },
     moveToFolder: {
       action: 'フォルダに移動',

@@ -7,6 +7,16 @@
           :title="t('knowledgeBase.folderTree.totalDocuments', { count: tree.total_document_count })">
           {{ t('knowledgeBase.folderTree.totalDocuments', { count: tree.total_document_count }) }}
         </span>
+        <t-tooltip v-if="canEdit" :content="t('knowledgeBase.folderTree.newFolder')" placement="top">
+          <button
+            type="button"
+            class="kb-folder-tree__icon-btn"
+            :aria-label="t('knowledgeBase.folderTree.newFolder')"
+            @click="emit('create', selectedPath)"
+          >
+            <t-icon name="folder-add" size="15px" />
+          </button>
+        </t-tooltip>
         <t-tooltip :content="t('knowledgeBase.folderTree.collapse')" placement="top">
           <button
             type="button"
@@ -117,6 +127,10 @@
                 </button>
                 <template #content>
                   <div class="popup-menu kb-folder-row__menu" @click.stop>
+                    <div class="popup-menu-item" @click="onFolderMenuCreate(row)">
+                      <t-icon name="folder-add" class="menu-icon" />
+                      <span>{{ t('knowledgeBase.folderTree.newSubfolder') }}</span>
+                    </div>
                     <div class="popup-menu-item" @click="onFolderMenuRename(row)">
                       <t-icon name="edit" class="menu-icon" />
                       <span>{{ t('knowledgeBase.folderTree.rename') }}</span>
@@ -162,6 +176,7 @@ const emit = defineEmits<{
   select: [path: string]
   'update:collapsed': [collapsed: boolean]
   rename: [payload: { from: string; to: string }]
+  create: [parentPath: string]
 }>()
 
 const { t } = useI18n()
@@ -201,6 +216,11 @@ const startRename = async (row: FolderRow) => {
 
 const onFolderMenuVisible = (path: string, visible: boolean) => {
   menuOpenPath.value = visible ? path : null
+}
+
+const onFolderMenuCreate = (row: FolderRow) => {
+  menuOpenPath.value = null
+  emit('create', row.path)
 }
 
 const onFolderMenuRename = async (row: FolderRow) => {

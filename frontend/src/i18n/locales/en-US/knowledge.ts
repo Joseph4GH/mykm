@@ -137,7 +137,13 @@ export default {
       renamePlaceholder: 'Folder name',
       renameSuccess: 'Folder renamed',
       renameFailed: 'Could not rename the folder',
-      renameInvalid: 'A folder cannot be moved inside itself'
+      renameInvalid: 'A folder cannot be moved inside itself',
+      newFolder: 'New Folder',
+      newSubfolder: 'New Subfolder',
+      newFolderPlaceholder: 'Enter folder name',
+      createFolderSuccess: 'Folder created',
+      createFolderFailed: 'Failed to create folder',
+      folderExists: 'That folder already exists'
     },
     moveToFolder: {
       action: 'Move to folder',

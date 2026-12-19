@@ -1415,7 +1415,13 @@ export default {
       renamePlaceholder: '폴더 이름',
       renameSuccess: '폴더 이름을 변경했습니다',
       renameFailed: '폴더 이름을 변경할 수 없습니다',
-      renameInvalid: '폴더를 자기 하위로 이동할 수 없습니다'
+      renameInvalid: '폴더를 자기 하위로 이동할 수 없습니다',
+      newFolder: '새 폴더',
+      newSubfolder: '하위 폴더 만들기',
+      newFolderPlaceholder: '폴더 이름 입력',
+      createFolderSuccess: '폴더가 생성되었습니다',
+      createFolderFailed: '폴더 생성 실패',
+      folderExists: '이미 존재하는 폴더입니다'
     },
     moveToFolder: {
       action: '폴더로 이동',

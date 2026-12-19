@@ -1415,7 +1415,13 @@ export default {
       renamePlaceholder: '輸入資料夾名稱',
       renameSuccess: '資料夾已重新命名',
       renameFailed: '資料夾重新命名失敗',
-      renameInvalid: '不能把資料夾移動到它自己的子目錄下'
+      renameInvalid: '不能把資料夾移動到它自己的子目錄下',
+      newFolder: '新建目錄',
+      newSubfolder: '新建子目錄',
+      newFolderPlaceholder: '請輸入目錄名稱',
+      createFolderSuccess: '目錄已建立',
+      createFolderFailed: '建立目錄失敗',
+      folderExists: '該目錄已存在'
     },
     moveToFolder: {
       action: '移動到目錄',

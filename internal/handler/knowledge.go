@@ -1729,6 +1729,81 @@ func (h *KnowledgeHandler) RenameKnowledgeFolder(c *gin.Context) {
 	})
 }
 
+// CreateKnowledgeFolderRequest is the body schema for
+// POST /knowledge-bases/:id/knowledge/folders.
+type CreateKnowledgeFolderRequest struct {
+	// Canonical folder path to create, e.g. "docs/spec".
+	Path string `json:"path" binding:"required" extensions:"x-agent"`
+}
+
+// CreateKnowledgeFolderData is the response payload of CreateKnowledgeFolder.
+type CreateKnowledgeFolderData struct {
+	// Path is the canonical folder path that was created or already existed.
+	Path string `json:"path"`
+	// Created is false when the folder already existed.
+	Created bool `json:"created"`
+}
+
+// CreateKnowledgeFolder godoc
+// @Summary      新建目录
+// @Description  在知识库中显式创建一个目录（可为空目录）。目录路径会持久化，因此即使尚未上传文档也会出现在左侧目录树中
+// @Tags         知识管理
+// @Accept       json
+// @Produce      json
+// @Param        id       path      string                        true  "知识库ID"  extensions(x-agent=knowledge_base_id)
+// @Param        request  body      CreateKnowledgeFolderRequest  true  "新建目录请求"
+// @Success      200      {object}  handler.DataResponse{data=handler.CreateKnowledgeFolderData}  "创建成功"
+// @Failure      400      {object}  errors.AppError              "请求参数错误"
+// @Failure      403      {object}  errors.AppError              "权限不足"
+// @Security     Bearer
+// @Security     ApiKeyAuth
+// @x-agent      {"id":"knowledge.create_folder","risk":"write","target":"knowledge_base.get","label":"name"}
+// @x-agent-hint "Creates an explicit folder path (possibly empty) under a knowledge base so it shows in the folder tree right away."
+// @Router       /knowledge-bases/{id}/knowledge/folders [post]
+func (h *KnowledgeHandler) CreateKnowledgeFolder(c *gin.Context) {
+	ctx := c.Request.Context()
+
+	var req CreateKnowledgeFolderRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(errors.NewBadRequestError("Invalid request parameters: " + err.Error()))
+		return
+	}
+
+	_, kbID, effectiveTenantID, permission, err := h.validateKnowledgeBaseWriteAccessWithKBID(c, c.Param("id"))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	if permission != types.OrgRoleAdmin && permission != types.OrgRoleEditor {
+		c.Error(errors.NewForbiddenError("No permission to modify knowledge"))
+		return
+	}
+	if err := h.requireKBOwnershipOrAdmin(c, kbID); err != nil {
+		c.Error(err)
+		return
+	}
+	ctx = types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
+
+	created, path, err := h.kgService.CreateKnowledgeFolder(ctx, kbID, req.Path)
+	if err != nil {
+		if appErr, ok := errors.IsAppError(err); ok {
+			c.Error(appErr)
+			return
+		}
+		logger.ErrorWithFields(ctx, err, nil)
+		c.Error(errors.NewInternalServerError(err.Error()))
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"data": CreateKnowledgeFolderData{
+			Path:    path,
+			Created: created,
+		},
+	})
+}
+
 // dedupeKnowledgeIDs trims, drops empty and de-duplicates a batch of IDs while
 // preserving the caller's order.
 func dedupeKnowledgeIDs(raw []string) []string {

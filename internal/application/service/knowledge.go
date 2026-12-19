@@ -705,12 +705,48 @@ func (s *knowledgeService) ListPagedKnowledgeByKnowledgeBaseID(ctx context.Conte
 func (s *knowledgeService) ListKnowledgeFolderTree(ctx context.Context,
 	kbID string,
 ) (*types.KnowledgeFolderTree, error) {
-	counts, err := s.repo.ListKnowledgeFolderCounts(ctx,
-		ctx.Value(types.TenantIDContextKey).(uint64), kbID)
+	tenantID := ctx.Value(types.TenantIDContextKey).(uint64)
+	counts, err := s.repo.ListKnowledgeFolderCounts(ctx, tenantID, kbID)
 	if err != nil {
 		return nil, err
 	}
-	return types.BuildKnowledgeFolderTree(counts), nil
+	explicitPaths, err := s.repo.ListKnowledgeFolderPaths(ctx, tenantID, kbID)
+	if err != nil {
+		return nil, err
+	}
+	return types.BuildKnowledgeFolderTreeWithFolders(counts, explicitPaths), nil
+}
+
+// CreateKnowledgeFolder persists a folder path created from the document list
+// even before it holds any documents. The returned path is the canonical form.
+func (s *knowledgeService) CreateKnowledgeFolder(ctx context.Context,
+	kbID string, folderPath string,
+) (bool, string, error) {
+	normalized, err := normalizeTargetFolderPath(ctx, folderPath)
+	if err != nil {
+		return false, "", err
+	}
+	if normalized == "" {
+		return false, "", werrors.NewBadRequestError("文件夹路径不能为空")
+	}
+	kb, err := s.kbService.GetKnowledgeBaseByID(ctx, kbID)
+	if err != nil {
+		return false, "", err
+	}
+	if kb == nil || kb.ID != kbID {
+		return false, "", werrors.NewNotFoundError("knowledge base not found")
+	}
+	ctx, err = requireKBWrite(ctx, kb)
+	if err != nil {
+		return false, "", err
+	}
+	created, err := s.repo.CreateKnowledgeFolder(ctx, kb.TenantID, kbID, normalized)
+	if err != nil {
+		logger.Errorf(ctx, "Failed to create folder %q in kb %s: %v", normalized, kbID, err)
+		return false, "", err
+	}
+	logger.Infof(ctx, "Knowledge folder %q created=%v in kb %s", normalized, created, kbID)
+	return created, normalized, nil
 }
 
 // MoveKnowledgeToFolder re-files knowledge entries under folderPath. Since

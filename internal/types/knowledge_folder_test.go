@@ -130,3 +130,31 @@ func TestBuildKnowledgeFolderTreeEmpty(t *testing.T) {
 	assert.NotNil(t, tree.Folders, "folders must serialize as [] rather than null")
 	assert.Empty(t, tree.Folders)
 }
+
+func TestBuildKnowledgeFolderTreeWithExplicitEmptyFolders(t *testing.T) {
+	tree := BuildKnowledgeFolderTreeWithFolders(
+		[]*KnowledgeFolderCount{
+			{FolderPath: "docs/spec", Count: 2},
+		},
+		[]string{"empty", "archive/2026"},
+	)
+
+	paths := map[string]int64{}
+	var walk func(nodes []*KnowledgeFolderNode)
+	walk = func(nodes []*KnowledgeFolderNode) {
+		for _, node := range nodes {
+			paths[node.Path] = node.TotalCount
+			walk(node.Children)
+		}
+	}
+	walk(tree.Folders)
+	assert.Equal(t, map[string]int64{
+		"archive":     0,
+		"archive/2026": 0,
+		"docs":        2,
+		"empty":       0,
+		"docs/spec":   2,
+	}, paths)
+	// Materialized ancestors must not inflate the document totals.
+	assert.Equal(t, int64(2), tree.TotalDocumentCount)
+}

@@ -314,3 +314,9 @@ test('the empty state tells sub-folder documents apart from an empty folder', ()
   assert.match(source, /emptyFolderWithSubfolders', \{ count: folderSubfolderDocumentCount \}/)
   assert.match(source, /v-else-if="folderEmptyState === 'folder'"/)
 })
+
+test('the folder tree is visible by default even when the knowledge base has no folders', async t => {
+  const f = await setup(t, { root_document_count: 0, total_document_count: 0, folders: [] })
+  assert.equal(f.vm.showFolderTree, true)
+  assert.equal(f.vm.folderTreeCollapsed, false)
+})

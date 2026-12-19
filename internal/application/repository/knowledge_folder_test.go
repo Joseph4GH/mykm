@@ -141,3 +141,66 @@ func TestListKnowledgeFolderCounts(t *testing.T) {
 	assert.Equal(t, "docs", tree.Folders[0].Path)
 	assert.Equal(t, int64(2), tree.Folders[0].TotalCount)
 }
+
+func TestCreateKnowledgeFolderIsIdempotentAndScoped(t *testing.T) {
+	db := setupKnowledgeTestDB(t)
+	repo := NewKnowledgeRepository(db).(*knowledgeRepository)
+	ctx := context.Background()
+
+	const tenantID = uint64(1)
+	kbID := uuid.New().String()
+	otherKBID := uuid.New().String()
+
+	created, err := repo.CreateKnowledgeFolder(ctx, tenantID, kbID, "empty/nested")
+	require.NoError(t, err)
+	assert.True(t, created)
+
+	// Creating the same path again is a no-op rather than an error, so a
+	// double-submit from the dialog cannot fail the second time.
+	created, err = repo.CreateKnowledgeFolder(ctx, tenantID, kbID, "empty/nested")
+	require.NoError(t, err)
+	assert.False(t, created)
+
+	_, err = repo.CreateKnowledgeFolder(ctx, tenantID, otherKBID, "other")
+	require.NoError(t, err)
+
+	paths, err := repo.ListKnowledgeFolderPaths(ctx, tenantID, kbID)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{"empty/nested"}, paths)
+
+	// An empty explicit folder still appears in the tree.
+	counts, err := repo.ListKnowledgeFolderCounts(ctx, tenantID, kbID)
+	require.NoError(t, err)
+	tree := types.BuildKnowledgeFolderTreeWithFolders(counts, paths)
+	require.Len(t, tree.Folders, 1)
+	assert.Equal(t, "empty", tree.Folders[0].Path)
+	assert.Equal(t, int64(0), tree.Folders[0].TotalCount)
+	require.Len(t, tree.Folders[0].Children, 1)
+	assert.Equal(t, "empty/nested", tree.Folders[0].Children[0].Path)
+}
+
+func TestRenameKnowledgeFolderPathMovesExplicitEmptyFolders(t *testing.T) {
+	db := setupKnowledgeTestDB(t)
+	repo := NewKnowledgeRepository(db).(*knowledgeRepository)
+	ctx := context.Background()
+
+	const tenantID = uint64(1)
+	kbID := uuid.New().String()
+
+	_, err := repo.CreateKnowledgeFolder(ctx, tenantID, kbID, "empty")
+	require.NoError(t, err)
+	_, err = repo.CreateKnowledgeFolder(ctx, tenantID, kbID, "empty/nested")
+	require.NoError(t, err)
+	// Target already exists explicitly: renaming merges the two rows.
+	_, err = repo.CreateKnowledgeFolder(ctx, tenantID, kbID, "existing/nested")
+	require.NoError(t, err)
+
+	// No documents live here, so the affected count comes from the explicit rows.
+	affected, err := repo.RenameKnowledgeFolderPath(ctx, tenantID, kbID, "empty", "existing")
+	require.NoError(t, err)
+	assert.Equal(t, int64(2), affected)
+
+	paths, err := repo.ListKnowledgeFolderPaths(ctx, tenantID, kbID)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{"existing", "existing/nested"}, paths)
+}

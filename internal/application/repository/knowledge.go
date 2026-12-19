@@ -10,7 +10,9 @@ import (
 	"github.com/Tencent/WeKnora/internal/common"
 	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/Tencent/WeKnora/internal/types/interfaces"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 var ErrKnowledgeNotFound = errors.New("knowledge not found")
@@ -322,7 +324,16 @@ func (r *knowledgeRepository) RenameKnowledgeFolderPath(
 		Find(&rows).Error; err != nil {
 		return 0, err
 	}
-	if len(rows) == 0 {
+	// Explicitly created folders keep existing even when they hold no
+	// documents, so they must travel with the rename as well.
+	var explicitFolders []*types.KnowledgeFolder
+	if err := r.db.WithContext(ctx).
+		Where("tenant_id = ? AND knowledge_base_id = ? AND (path = ? OR path LIKE ? ESCAPE ?)",
+			tenantID, kbID, from, escapeLikeKeyword(from)+"/%", likeEscapeChar).
+		Find(&explicitFolders).Error; err != nil {
+		return 0, err
+	}
+	if len(rows) == 0 && len(explicitFolders) == 0 {
 		return 0, nil
 	}
 
@@ -345,12 +356,79 @@ func (r *knowledgeRepository) RenameKnowledgeFolderPath(
 			}
 			affected += result.RowsAffected
 		}
+		for _, folder := range explicitFolders {
+			target := types.NormalizeKnowledgeFolderPath(to + strings.TrimPrefix(folder.Path, from))
+			if target == "" || target == folder.Path {
+				continue
+			}
+			// Renaming onto an existing explicit folder merges the two, the
+			// same way the document rows above do.
+			if err := tx.Where(
+				"tenant_id = ? AND knowledge_base_id = ? AND path = ? AND id <> ?",
+				tenantID, kbID, target, folder.ID,
+			).Delete(&types.KnowledgeFolder{}).Error; err != nil {
+				return err
+			}
+			result := tx.Model(&types.KnowledgeFolder{}).
+				Where("id = ?", folder.ID).
+				Updates(map[string]interface{}{"path": target, "updated_at": time.Now()})
+			if result.Error != nil {
+				return result.Error
+			}
+			affected += result.RowsAffected
+		}
 		return nil
 	})
 	if err != nil {
 		return 0, err
 	}
 	return affected, nil
+}
+
+// CreateKnowledgeFolder persists an explicitly created folder. The unique index
+// makes repeated creates idempotent: the second call reports created=false.
+func (r *knowledgeRepository) CreateKnowledgeFolder(
+	ctx context.Context,
+	tenantID uint64,
+	kbID string,
+	path string,
+) (bool, error) {
+	if path == "" {
+		return false, errors.New("folder path is required")
+	}
+	now := time.Now()
+	row := &types.KnowledgeFolder{
+		ID:              uuid.New().String(),
+		TenantID:        tenantID,
+		KnowledgeBaseID: kbID,
+		Path:            path,
+		CreatedAt:       now,
+		UpdatedAt:       now,
+	}
+	result := r.db.WithContext(ctx).
+		Clauses(clause.OnConflict{DoNothing: true}).
+		Create(row)
+	if result.Error != nil {
+		return false, result.Error
+	}
+	return result.RowsAffected > 0, nil
+}
+
+// ListKnowledgeFolderPaths returns every explicitly created folder path of a
+// knowledge base.
+func (r *knowledgeRepository) ListKnowledgeFolderPaths(
+	ctx context.Context,
+	tenantID uint64,
+	kbID string,
+) ([]string, error) {
+	var paths []string
+	if err := r.db.WithContext(ctx).
+		Model(&types.KnowledgeFolder{}).
+		Where("tenant_id = ? AND knowledge_base_id = ?", tenantID, kbID).
+		Pluck("path", &paths).Error; err != nil {
+		return nil, err
+	}
+	return paths, nil
 }
 
 // UpdateKnowledge updates knowledge

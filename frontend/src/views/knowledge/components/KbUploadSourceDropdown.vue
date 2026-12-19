@@ -97,6 +97,7 @@ const emit = defineEmits<{
   files: [files: File[]]
   url: [url: string]
   manual: []
+  newFolder: []
 }>()
 
 const { t } = useI18n()
@@ -129,6 +130,11 @@ const dropdownOptions = computed(() => {
       prefixIcon: () => h(FolderAddIcon, sourceIconProps),
     },
     {
+      content: t('knowledgeBase.folderTree.newFolder'),
+      value: 'newFolder',
+      prefixIcon: () => h(FolderAddIcon, sourceIconProps),
+    },
+    {
       content: t('knowledgeBase.importURL'),
       value: 'importURL',
       prefixIcon: () => h(LinkIcon, sourceIconProps),
@@ -158,6 +164,9 @@ const handleActionSelect = (data: { value: string }) => {
       break
     case 'manualCreate':
       emit('manual')
+      break
+    case 'newFolder':
+      emit('newFolder')
       break
     default:
       break

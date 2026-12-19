@@ -613,6 +613,11 @@ export function renameKnowledgeFolder(kbId: string, from: string, to: string) {
   return put(`/api/v1/knowledge-bases/${kbId}/knowledge/folders`, { from, to });
 }
 
+/** Create an explicit (possibly empty) folder so it appears in the tree at once. */
+export function createKnowledgeFolder(kbId: string, path: string) {
+  return post(`/api/v1/knowledge-bases/${kbId}/knowledge/folders`, { path });
+}
+
 export function getKnowledgeDetails(id: string, options?: { agent_id?: string; agent_source_tenant_id?: string }) {
   const query = new URLSearchParams();
   if (options?.agent_id) query.set('agent_id', options.agent_id);

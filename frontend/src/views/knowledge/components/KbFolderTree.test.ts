@@ -151,3 +151,13 @@ test('the root row shows the knowledge base total, not the root-level count', as
   assert.match(row, /kb-folder-row__count[^>]*>17</)
   assert.doesNotMatch(row, /kb-folder-row__count[^>]*>3</)
 })
+
+test('editors get a new-folder button in the header and a subfolder menu per folder', async () => {
+  const html = await renderTree({ tree: folderTree, selectedPath: '', canEdit: true })
+  assert.match(html, /aria-label="New Folder"/)
+  assert.match(tree, /onFolderMenuCreate/)
+  assert.match(tree, /knowledgeBase\.folderTree\.newSubfolder/)
+  // Viewers get neither affordance.
+  const readOnlyHtml = await renderTree({ tree: folderTree, selectedPath: '', canEdit: false })
+  assert.doesNotMatch(readOnlyHtml, /aria-label="New Folder"/)
+})

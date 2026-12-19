@@ -38,6 +38,7 @@ import {
   listKnowledgeFolders,
   moveKnowledgeToFolder,
   renameKnowledgeFolder,
+  createKnowledgeFolder,
   downKnowledgeDetails,
   type KnowledgeFolderTree,
 } from "@/api/knowledge-base/index";
@@ -74,6 +75,7 @@ import {
   folderDocumentCounts,
   folderPathExists as folderExistsInTree,
   isFilteringDocuments,
+  joinFolderPath,
   ROOT_FOLDER_PATH,
 } from './folderTree';
 import {
@@ -811,34 +813,19 @@ const activeDocumentSortLabel = computed(() => {
 });
 
 // ── Folder tree (documents uploaded as a folder keep their relative path) ──
-// The directory sidebar is now the sole folder navigation and starts expanded.
-const FOLDER_TREE_COLLAPSED_KEY = 'weknora.kbDirectorySidebarCollapsed';
-const readStoredFlag = (key: string, fallback = false) => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : raw === 'true';
-  } catch {
-    return fallback;
-  }
-};
-const writeStoredFlag = (key: string, value: boolean) => {
-  try {
-    localStorage.setItem(key, String(value));
-  } catch {
-    // Private-mode storage failures must not break navigation.
-  }
-};
+// The directory sidebar is the sole folder navigation. It is shown by default
+// (even before any folder exists) so "New Folder" is always reachable.
 const folderTree = ref<KnowledgeFolderTree | null>(null);
 const folderTreeLoading = ref(false);
 // The folder being browsed; ROOT_FOLDER_PATH ('') is the knowledge base top
 // level, a real node of the tree rather than a separate mode.
 const selectedFolderPath = ref<string>(ROOT_FOLDER_PATH);
 watch([kbId, selectedFolderPath], resetStatusPolling, { flush: 'sync' });
-const folderTreeCollapsed = ref(readStoredFlag(FOLDER_TREE_COLLAPSED_KEY));
+const folderTreeCollapsed = ref(false);
 const hasFolders = computed(() => (folderTree.value?.folders?.length ?? 0) > 0);
-// The folder column only earns its space once the knowledge base actually has
-// folders, so knowledge bases filled with single-file uploads look unchanged.
-const showFolderTree = computed(() => !isFAQ.value && hasFolders.value);
+// The tree is always visible in the documents view, including for knowledge
+// bases with no folders yet, so creating the first folder starts from here.
+const showFolderTree = computed(() => !isFAQ.value);
 // Browsing lists one folder's own contents; filtering searches its whole
 // subtree. There is no mode switch: the list follows what the user is doing.
 const isFiltering = computed(() =>
@@ -1062,7 +1049,73 @@ const handleFolderRename = async ({ from, to }: { from: string; to: string }) =>
 
 const handleFolderTreeCollapsedChange = (value: boolean) => {
   folderTreeCollapsed.value = value;
-  writeStoredFlag(FOLDER_TREE_COLLAPSED_KEY, value);
+};
+
+// ── Creating folders ──
+const newFolderDialogVisible = ref(false);
+const newFolderName = ref('');
+const newFolderParentPath = ref<string>(ROOT_FOLDER_PATH);
+const newFolderSubmitting = ref(false);
+
+const openNewFolderDialog = (parentPath: string = selectedFolderPath.value) => {
+  if (!kbId.value || !canEdit.value) return;
+  newFolderParentPath.value = parentPath || ROOT_FOLDER_PATH;
+  newFolderName.value = '';
+  newFolderDialogVisible.value = true;
+};
+
+const newFolderParentLabel = computed(() => {
+  const segments = newFolderParentPath.value.split('/').filter(Boolean);
+  return segments[segments.length - 1] || '';
+});
+
+const newFolderHint = computed(() => (
+  newFolderParentPath.value
+    ? t('knowledgeBase.moveToFolder.newFolderHintUnder', { folder: newFolderParentLabel.value })
+    : t('knowledgeBase.moveToFolder.newFolderHintRoot')
+));
+
+const resetNewFolderDialog = () => {
+  newFolderName.value = '';
+  newFolderSubmitting.value = false;
+  newFolderParentPath.value = ROOT_FOLDER_PATH;
+};
+
+const handleCreateFolderConfirm = async () => {
+  if (!kbId.value || newFolderSubmitting.value) return;
+  const name = newFolderName.value.trim();
+  if (!name) {
+    MessagePlugin.warning(t('knowledgeBase.folderTree.newFolderPlaceholder'));
+    return;
+  }
+  const parent = newFolderParentPath.value;
+  const path = joinFolderPath(parent, name);
+  if (!path || path === parent) {
+    MessagePlugin.warning(t('knowledgeBase.folderTree.newFolderPlaceholder'));
+    return;
+  }
+  if (folderExistsInTree(folderTree.value?.folders || [], path)) {
+    MessagePlugin.warning(t('knowledgeBase.folderTree.folderExists'));
+    return;
+  }
+  newFolderSubmitting.value = true;
+  try {
+    const res: any = await createKnowledgeFolder(kbId.value, path);
+    const createdPath = (res?.data?.path as string) || path;
+    newFolderDialogVisible.value = false;
+    if (res?.data?.created === false) {
+      MessagePlugin.warning(t('knowledgeBase.folderTree.folderExists'));
+    } else {
+      MessagePlugin.success(t('knowledgeBase.folderTree.createFolderSuccess'));
+    }
+    await loadFolderTree(kbId.value);
+    // Jump to the new folder so the user can upload documents into it next.
+    selectedFolderPath.value = createdPath;
+    resetNewFolderDialog();
+  } catch (error: any) {
+    newFolderSubmitting.value = false;
+    MessagePlugin.error(error?.message || t('knowledgeBase.folderTree.createFolderFailed'));
+  }
 };
 
 const loadTags = async (kbIdValue: string, reset = false) => {
@@ -2553,7 +2606,7 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
           <KbFolderTree v-if="showFolderTree && !folderTreeCollapsed" :tree="folderTree" :selected-path="selectedFolderPath"
             :loading="folderTreeLoading" :can-edit="canEdit" :root-label="kbInfo?.name"
             @select="handleFolderSelect" @update:collapsed="handleFolderTreeCollapsedChange"
-            @rename="handleFolderRename" />
+            @rename="handleFolderRename" @create="openNewFolderDialog" />
           <div class="tag-content">
             <div class="doc-card-area">
               <div class="doc-filter-bar">
@@ -2704,7 +2757,8 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
                       :supported-file-types="[...supportedFileTypes]" include-manual trigger-icon="add" :trigger-label="t('knowledgeBase.addDocument')"
                       trigger-class="content-bar-icon-btn" data-guide="kb-detail-add-doc"
                       :tooltip="t('knowledgeBase.addDocument')" placement="bottom-right" @files="handleUploadSourceFiles"
-                      @url="handleUploadSourceUrl" @manual="handleManualCreate" />
+                      @url="handleUploadSourceUrl" @manual="handleManualCreate"
+                      @new-folder="openNewFolderDialog()" />
                   </div>
                 </div>
               </div>
@@ -2842,6 +2896,18 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
       <FAQEntryManager v-if="kbId" :kb-id="kbId" />
     </div>
   </template>
+
+  <!-- 新建目录弹窗 -->
+  <t-dialog v-model:visible="newFolderDialogVisible" :header="$t('knowledgeBase.folderTree.newFolder')"
+    :confirm-btn="{ content: $t('common.confirm'), theme: 'primary', loading: newFolderSubmitting }"
+    :cancel-btn="{ content: $t('common.cancel') }" width="460px"
+    @confirm="handleCreateFolderConfirm" @closed="resetNewFolderDialog">
+    <div class="new-folder-dialog">
+      <t-input v-model="newFolderName" :placeholder="$t('knowledgeBase.folderTree.newFolderPlaceholder')"
+        clearable autofocus :maxlength="128" @enter="handleCreateFolderConfirm" />
+      <div class="new-folder-dialog__hint">{{ newFolderHint }}</div>
+    </div>
+  </t-dialog>
 
   <!-- 知识库编辑器（创建/编辑统一组件） -->
   <KnowledgeBaseEditorModal :visible="uiStore.showKBEditorModal" :mode="uiStore.kbEditorMode"
@@ -3665,4 +3731,15 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
   background: var(--td-bg-color-container-hover);
 }
 
+
+.new-folder-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__hint {
+    font-size: var(--app-text-sm);
+    color: var(--td-text-color-placeholder);
+  }
+}
 </style>

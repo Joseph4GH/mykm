@@ -1415,7 +1415,13 @@ export default {
       renamePlaceholder: '输入文件夹名称',
       renameSuccess: '文件夹已重命名',
       renameFailed: '文件夹重命名失败',
-      renameInvalid: '不能把文件夹移动到它自己的子目录下'
+      renameInvalid: '不能把文件夹移动到它自己的子目录下',
+      newFolder: '新建目录',
+      newSubfolder: '新建子目录',
+      newFolderPlaceholder: '请输入目录名称',
+      createFolderSuccess: '目录已创建',
+      createFolderFailed: '创建目录失败',
+      folderExists: '该目录已存在'
     },
     moveToFolder: {
       action: '移动到目录',
